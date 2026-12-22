@@ -13,6 +13,7 @@ import android.os.Build
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
@@ -21,8 +22,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.multivpn.app.R
+import com.multivpn.app.config.ProfileStore
 import com.multivpn.app.plugin.CoreState
 import com.multivpn.app.plugin.CoreStatus
 import com.multivpn.app.plugin.PluginCore
@@ -57,8 +60,20 @@ class MainActivity : AppCompatActivity() {
     private lateinit var autoConnectCheckBox: SwitchMaterial
     private lateinit var killSwitchCheckBox: SwitchMaterial
     private lateinit var analyticsCheckBox: SwitchMaterial
+    private lateinit var profileNameText: TextView
+    private lateinit var profileDetailText: TextView
+    private lateinit var profilesButton: Button
+    private lateinit var importConfigButton: Button
 
-    private val pluginAdapter by lazy { PluginListAdapter(emptyList()) { core -> downloadCore(core) } }
+    private val pluginAdapter by lazy {
+        PluginListAdapter(
+            items = emptyList(),
+            selectedId = "",
+            onDownload = { core -> downloadCore(core) },
+            onConfigure = { core -> openCoreSettings(core) },
+            onSelect = { core -> selectCore(core) }
+        )
+    }
 
     private var vpnActive = false
     private var pendingCoreName: String? = null
@@ -106,6 +121,10 @@ class MainActivity : AppCompatActivity() {
         autoConnectCheckBox = findViewById(R.id.autoConnectCheckBox)
         killSwitchCheckBox = findViewById(R.id.killSwitchCheckBox)
         analyticsCheckBox = findViewById(R.id.analyticsCheckBox)
+        profileNameText = findViewById(R.id.profileNameText)
+        profileDetailText = findViewById(R.id.profileDetailText)
+        profilesButton = findViewById(R.id.profiles_button)
+        importConfigButton = findViewById(R.id.importConfigButton)
 
         setupUI()
         requestNotificationPermissionIfNeeded()
@@ -132,6 +151,17 @@ class MainActivity : AppCompatActivity() {
         addCustomPluginButton.setOnClickListener {
             pickBinaryLauncher.launch(arrayOf("*/*"))
         }
+
+        profilesButton.setOnClickListener {
+            startActivity(Intent(this, ProfilesActivity::class.java))
+        }
+        importConfigButton.setOnClickListener {
+            startActivity(
+                Intent(this, ProfilesActivity::class.java)
+                    .putExtra(ProfilesActivity.EXTRA_SHOW_IMPORT, true)
+            )
+        }
+        refreshProfileCard()
 
         val prefs = PreferenceHelper(this)
         autoConnectCheckBox.isChecked = prefs.autoConnect
@@ -162,7 +192,7 @@ class MainActivity : AppCompatActivity() {
         pluginRepository.fetchCatalog(manifestUrl) { result ->
             result.onSuccess { cores ->
                 appendLog("Loaded ${cores.size} core(s): ${cores.joinToString { it.displayName }}")
-                runOnUiThread { pluginAdapter.update(pluginRepository.statuses()) }
+                runOnUiThread { updateCoreList() }
             }.onFailure { error ->
                 appendLog("Could not load catalogue: ${error.message}")
             }
@@ -183,10 +213,12 @@ class MainActivity : AppCompatActivity() {
                         runOnUiThread {
                             result.onSuccess { path ->
                                 appendLog("${core.displayName} ready: $path")
+                                val prefs = PreferenceHelper(this)
+                                if (prefs.activeCoreId.isBlank()) prefs.activeCoreId = core.id
                             }.onFailure { error ->
                                 appendLog("Install failed for ${core.displayName}: ${error.message}")
                             }
-                            pluginAdapter.update(pluginRepository.statuses())
+                            updateCoreList()
                         }
                     }
                 )
@@ -194,7 +226,7 @@ class MainActivity : AppCompatActivity() {
                 Timber.e(e, "Download failed for ${core.displayName}")
                 runOnUiThread {
                     appendLog("Download failed for ${core.displayName}: ${e.message}")
-                    pluginAdapter.update(pluginRepository.statuses())
+                    updateCoreList()
                 }
             }
         }
@@ -231,7 +263,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 result.onSuccess { path ->
                     appendLog("$displayName installed: $path")
-                    pluginAdapter.update(pluginRepository.statuses())
+                    updateCoreList()
                 }.onFailure { error ->
                     if (error is ServerBinaryException) {
                         AlertDialog.Builder(this)
@@ -243,7 +275,7 @@ class MainActivity : AppCompatActivity() {
                     } else {
                         appendLog("Install failed: ${error.message}")
                     }
-                    pluginAdapter.update(pluginRepository.statuses())
+                    updateCoreList()
                 }
             }
         }
@@ -257,16 +289,18 @@ class MainActivity : AppCompatActivity() {
 
         // Pick the installed core the service can actually run as a local
         // proxy, in preference order; custom binaries are inferred by name.
+        val prefs = PreferenceHelper(this)
         val statuses = pluginRepository.statuses()
-        val preferredIds = listOf("sing-box", "xray", "clash")
-        val installed = preferredIds.firstNotNullOfOrNull { preferredId ->
-            statuses.firstOrNull {
-                it.core.id.equals(preferredId, ignoreCase = true) &&
-                    it.state == CoreState.INSTALLED && !it.binaryPath.isNullOrEmpty()
-            }
-        } ?: statuses.firstOrNull {
+        val activeCoreId = prefs.activeCoreId
+        val isUsable: (CoreStatus) -> Boolean = {
             it.state == CoreState.INSTALLED && !it.binaryPath.isNullOrEmpty()
         }
+        val preferredIds = listOf("sing-box", "xray", "clash")
+        val installed = statuses.firstOrNull {
+            activeCoreId.isNotBlank() && it.core.id.equals(activeCoreId, ignoreCase = true) && isUsable(it)
+        } ?: preferredIds.firstNotNullOfOrNull { preferredId ->
+            statuses.firstOrNull { it.core.id.equals(preferredId, ignoreCase = true) && isUsable(it) }
+        } ?: statuses.firstOrNull { isUsable(it) }
         if (installed == null) {
             appendLog("No core installed. Download a core (sing-box/Xray/Clash) first.")
             AlertDialog.Builder(this)
@@ -359,6 +393,56 @@ class MainActivity : AppCompatActivity() {
     private fun navigateToSettings() {
         startActivity(Intent(this, SettingsActivity::class.java))
         Timber.d("Navigate to settings")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::profileNameText.isInitialized) {
+            refreshProfileCard()
+            updateCoreList()
+        }
+    }
+
+    private fun refreshProfileCard() {
+        val store = ProfileStore(this)
+        val profile = store.activeProfile()
+        if (profile == null) {
+            profileNameText.setText(R.string.config_none)
+            profileDetailText.setText(R.string.config_none_hint)
+        } else {
+            profileNameText.text = profile.name
+            profileDetailText.text = "${profile.protocol.id.uppercase()} • ${profile.endpoint}"
+        }
+    }
+
+    private fun updateCoreList() {
+        val prefs = PreferenceHelper(this)
+        var activeId = prefs.activeCoreId
+        val statuses = pluginRepository.statuses()
+        if (activeId.isBlank()) {
+            val firstInstalled = statuses.firstOrNull {
+                it.state == CoreState.INSTALLED && !it.binaryPath.isNullOrEmpty()
+            }
+            if (firstInstalled != null) {
+                activeId = firstInstalled.core.id
+                prefs.activeCoreId = activeId
+            }
+        }
+        pluginAdapter.update(statuses, activeId)
+    }
+
+    private fun selectCore(core: PluginCore) {
+        PreferenceHelper(this).activeCoreId = core.id
+        pluginAdapter.update(pluginRepository.statuses(), core.id)
+        appendLog("Active core: ${core.displayName}")
+    }
+
+    private fun openCoreSettings(core: PluginCore) {
+        startActivity(
+            Intent(this, CoreSettingsActivity::class.java)
+                .putExtra(CoreSettingsActivity.EXTRA_CORE_ID, core.id)
+                .putExtra(CoreSettingsActivity.EXTRA_CORE_NAME, core.displayName)
+        )
     }
 
     private fun updateStatus(labelRes: Int, detail: String) {
@@ -459,7 +543,10 @@ class MainActivity : AppCompatActivity() {
  */
 private class PluginListAdapter(
     private var items: List<CoreStatus>,
-    private val onDownload: (PluginCore) -> Unit
+    private var selectedId: String,
+    private val onDownload: (PluginCore) -> Unit,
+    private val onConfigure: (PluginCore) -> Unit,
+    private val onSelect: (PluginCore) -> Unit
 ) : RecyclerView.Adapter<PluginListAdapter.PluginHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PluginHolder {
@@ -469,13 +556,14 @@ private class PluginListAdapter(
     }
 
     override fun onBindViewHolder(holder: PluginHolder, position: Int) {
-        holder.bind(items[position], onDownload)
+        holder.bind(items[position], selectedId, onDownload, onConfigure, onSelect)
     }
 
     override fun getItemCount(): Int = items.size
 
-    fun update(newItems: List<CoreStatus>) {
+    fun update(newItems: List<CoreStatus>, newSelectedId: String) {
         items = newItems
+        selectedId = newSelectedId
         notifyDataSetChanged()
     }
 
@@ -489,20 +577,42 @@ private class PluginListAdapter(
         }
     }
 
-    class PluginHolder(view: android.view.View) : RecyclerView.ViewHolder(view) {
+    class PluginHolder(view: View) : RecyclerView.ViewHolder(view) {
+        private val card: MaterialCardView = view as MaterialCardView
         private val badge: TextView = view.findViewById(R.id.coreBadgeText)
         private val name: TextView = view.findViewById(R.id.coreNameText)
         private val description: TextView = view.findViewById(R.id.coreDescriptionText)
         private val stateText: TextView = view.findViewById(R.id.coreStateText)
         private val button: Button = view.findViewById(R.id.downloadButton)
+        private val configureButton: Button = view.findViewById(R.id.configureButton)
 
-        fun bind(status: CoreStatus, onDownload: (PluginCore) -> Unit) {
+        fun bind(
+            status: CoreStatus,
+            selectedId: String,
+            onDownload: (PluginCore) -> Unit,
+            onConfigure: (PluginCore) -> Unit,
+            onSelect: (PluginCore) -> Unit
+        ) {
             val core = status.core
             val context = itemView.context
+            val selected = selectedId.isNotBlank() && selectedId.equals(core.id, ignoreCase = true)
             badge.text = core.displayName.trim().firstOrNull()?.uppercase() ?: "?"
             name.text = "${core.displayName} ${core.version}".trim()
             description.text = core.description.ifBlank { core.architecture }
-            stateText.text = describe(context, status.state)
+            val stateLabel = describe(context, status.state)
+            stateText.text = if (selected) {
+                "$stateLabel • ${context.getString(R.string.plugin_selected)}"
+            } else {
+                stateLabel
+            }
+            val density = context.resources.displayMetrics.density
+            card.strokeWidth = ((if (selected) 2f else 1f) * density).toInt()
+            card.strokeColor = ContextCompat.getColor(
+                context,
+                if (selected) R.color.primary else R.color.card_stroke
+            )
+            card.setOnClickListener { onSelect(core) }
+            configureButton.setOnClickListener { onConfigure(core) }
             button.isEnabled = status.state != CoreState.DOWNLOADING && status.state != CoreState.INSTALLING
             button.text = context.getString(
                 when (status.state) {

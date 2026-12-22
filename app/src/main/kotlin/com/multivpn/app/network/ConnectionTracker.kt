@@ -92,6 +92,17 @@ class ConnectionTracker(context: Context) {
         startRx = TrafficStats.getTotalRxBytes()
     }
 
+    /**
+     * Delta counters since the tunnel started, or null while not tracking.
+     * Polled by the traffic graph to compute live throughput.
+     */
+    fun currentTotals(): Pair<Long, Long>? {
+        if (!tracking) return null
+        val tx = (TrafficStats.getTotalTxBytes() - startTx).coerceAtLeast(0)
+        val rx = (TrafficStats.getTotalRxBytes() - startRx).coerceAtLeast(0)
+        return tx to rx
+    }
+
     private class DomainAccumulator {
         val tx = AtomicLong(0)
         val rx = AtomicLong(0)

@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.core.app.NotificationCompat
 import com.multivpn.app.R
+import com.multivpn.app.config.ProfileStore
 import com.multivpn.app.data.PreferenceHelper
 import com.multivpn.app.network.ConnectionTrackerHolder
 import com.multivpn.app.ui.MainActivity
@@ -92,11 +93,15 @@ class MultiVpnService : AndroidVpnService() {
         ConnectionTrackerHolder.tracker.start()
 
         val prefs = PreferenceHelper(this)
+        val settings = prefs.coreSettings(coreId ?: "sing-box")
+        val profile = ProfileStore(this).activeProfile()
         val isMihomo = coreId.equals("clash", ignoreCase = true) ||
             coreId.equals("mihomo", ignoreCase = true)
         val configPath = File(filesDir, if (isMihomo) "core-config.yaml" else "core-config.json")
         try {
-            configPath.writeText(CoreConfig.build(prefs.customConfig, coreId))
+            configPath.writeText(
+                CoreConfig.build(profile, settings, prefs.customConfig, coreId)
+            )
         } catch (e: Exception) {
             Timber.e(e, "Failed to write core config")
             updateNotification("Failed to write core config: ${e.message}")
@@ -120,7 +125,7 @@ class MultiVpnService : AndroidVpnService() {
             return
         }
 
-        if (!establishTunnel(prefs)) {
+        if (!establishTunnel(prefs, settings.port)) {
             // Tunnel could not be created: do not leave a core running and a
             // foreground notification claiming the VPN is up.
             cleanup()
@@ -131,12 +136,16 @@ class MultiVpnService : AndroidVpnService() {
         }
 
         updateNotification(
-            "VPN active — traffic routed via ${CoreConfig.LOCAL_HOST}:${CoreConfig.LOCAL_PORT}"
+            "VPN active — traffic routed via ${CoreConfig.LOCAL_HOST}:${settings.port}"
         )
-        VpnState.update(this, VpnState.CONNECTED, "Core: $coreId")
+        val detail = buildString {
+            append("Core: $coreId")
+            if (profile != null) append(" • ${profile.name}")
+        }
+        VpnState.update(this, VpnState.CONNECTED, detail)
     }
 
-    private fun establishTunnel(prefs: PreferenceHelper): Boolean {
+    private fun establishTunnel(prefs: PreferenceHelper, proxyPort: Int): Boolean {
         return synchronized(stateLock) {
             if (vpnInterface != null) return@synchronized true
 
@@ -189,7 +198,8 @@ class MultiVpnService : AndroidVpnService() {
             val forwarder = VpnPacketForwarder(
                 tun,
                 protectSocket = { socket: Socket -> protect(socket) },
-                protectDatagram = { datagram: DatagramSocket -> protect(datagram) }
+                protectDatagram = { datagram: DatagramSocket -> protect(datagram) },
+                proxyPort = proxyPort
             )
             packetForwarder = forwarder
             forwarder.start()

@@ -37,6 +37,16 @@
             android:parentActivityName="com.multivpn.app.ui.MainActivity" />
 
         <activity
+            android:name="com.multivpn.app.ui.ProfilesActivity"
+            android:exported="false"
+            android:parentActivityName="com.multivpn.app.ui.MainActivity" />
+
+        <activity
+            android:name="com.multivpn.app.ui.CoreSettingsActivity"
+            android:exported="false"
+            android:parentActivityName="com.multivpn.app.ui.MainActivity" />
+
+        <activity
             android:name="com.multivpn.app.ui.OobeActivity"
             android:exported="false" />
 

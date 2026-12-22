@@ -108,6 +108,39 @@ class PreferenceHelper(context: Context) {
         get() = prefs.getBoolean(KEY_BYPASS_LAN, true)
         set(value) = prefs.edit { putBoolean(KEY_BYPASS_LAN, value) }
 
+    /** Currently selected core id; empty means auto-pick the first installed. */
+    var activeCoreId: String
+        get() = prefs.getString(KEY_ACTIVE_CORE, "") ?: ""
+        set(value) = prefs.edit { putString(KEY_ACTIVE_CORE, value) }
+
+    /** Per-core settings (port, log level, DNS, mode, custom config). */
+    fun coreSettings(coreId: String): CoreSettings {
+        val raw = prefs.getString(KEY_CORE_SETTINGS_PREFIX + coreId.lowercase(), null)
+            ?: return CoreSettings()
+        return try {
+            val json = org.json.JSONObject(raw)
+            CoreSettings(
+                port = json.optInt("port", 10808).coerceIn(1024, 65535),
+                logLevel = json.optString("logLevel", "info"),
+                dns = json.optString("dns", ""),
+                mode = json.optString("mode", "rule"),
+                customConfig = json.optString("customConfig", "")
+            )
+        } catch (e: Exception) {
+            CoreSettings()
+        }
+    }
+
+    fun saveCoreSettings(coreId: String, settings: CoreSettings) {
+        val json = org.json.JSONObject()
+            .put("port", settings.port.coerceIn(1024, 65535))
+            .put("logLevel", settings.logLevel)
+            .put("dns", settings.dns)
+            .put("mode", settings.mode)
+            .put("customConfig", settings.customConfig)
+        prefs.edit { putString(KEY_CORE_SETTINGS_PREFIX + coreId.lowercase(), json.toString()) }
+    }
+
     companion object {
         private fun createPrefs(context: Context): SharedPreferences {
             return try {
@@ -143,5 +176,7 @@ class PreferenceHelper(context: Context) {
         private const val KEY_PER_APP = "per_app_packages"
         private const val KEY_BYPASS_LAN = "bypass_lan"
         private const val KEY_ANALYTICS = "analytics_enabled"
+        private const val KEY_ACTIVE_CORE = "active_core_id"
+        private const val KEY_CORE_SETTINGS_PREFIX = "core_settings_"
     }
 }

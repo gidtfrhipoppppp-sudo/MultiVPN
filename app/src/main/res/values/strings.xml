@@ -100,4 +100,39 @@
     <string name="error_connection_failed">Failed to connect to VPN</string>
     <string name="error_disconnection_failed">Failed to disconnect from VPN</string>
     <string name="error_network_unavailable">Network is unavailable</string>
+
+    <!-- Configurations / profiles -->
+    <string name="config_section_title">Configuration</string>
+    <string name="config_none">No profile selected</string>
+    <string name="config_none_hint">Import a VLESS / VMess / Trojan / Shadowsocks link or subscription</string>
+    <string name="profiles">Profiles</string>
+    <string name="import_config">Import</string>
+    <string name="import_title">Import configuration</string>
+    <string name="import_hint">vless://, vmess://, trojan://, ss:// link or subscription URL</string>
+    <string name="import_formats_hint">Paste one or several links, a base64 subscription, a subscription URL, or a full JSON/YAML config.</string>
+    <string name="import_action">Import</string>
+    <string name="import_from_file">From file</string>
+    <string name="import_empty_error">Could not recognise the configuration</string>
+    <string name="import_success">Imported profiles: %1$d</string>
+    <string name="import_subscription_loading">Loading subscription…</string>
+    <string name="import_subscription_error">Could not load subscription: %1$s</string>
+    <string name="profiles_title">Profiles</string>
+    <string name="profiles_count">Imported: %1$d</string>
+    <string name="profiles_empty">No imported profiles yet. Tap Import to add a link, subscription, or config file.</string>
+    <string name="profile_active">Active</string>
+    <string name="profile_selected">Profile selected</string>
+    <string name="delete">Delete</string>
+
+    <!-- Per-core settings -->
+    <string name="plugin_configure">Configure</string>
+    <string name="plugin_selected">selected</string>
+    <string name="core_settings_title">Core settings</string>
+    <string name="core_settings_port">Local proxy port</string>
+    <string name="core_settings_log_level">Log level</string>
+    <string name="core_settings_mode">Routing mode</string>
+    <string name="core_settings_dns">DNS server (empty — use VPN settings)</string>
+    <string name="core_settings_custom">Custom config for this core</string>
+    <string name="core_settings_custom_hint">JSON for sing-box/Xray or YAML for mihomo (overrides profile)</string>
+    <string name="saved">Saved</string>
+    <string name="graph_idle">Waiting for traffic</string>
 </resources>

@@ -99,4 +99,39 @@
     <string name="error_connection_failed">Не удалось подключиться к VPN</string>
     <string name="error_disconnection_failed">Не удалось отключиться от VPN</string>
     <string name="error_network_unavailable">Сеть недоступна</string>
+
+    <!-- Configurations / profiles -->
+    <string name="config_section_title">Конфигурация</string>
+    <string name="config_none">Профиль не выбран</string>
+    <string name="config_none_hint">Импортируйте ссылку VLESS / VMess / Trojan / Shadowsocks или подписку</string>
+    <string name="profiles">Профили</string>
+    <string name="import_config">Импорт</string>
+    <string name="import_title">Импорт конфигурации</string>
+    <string name="import_hint">Ссылка vless://, vmess://, trojan://, ss:// или URL подписки</string>
+    <string name="import_formats_hint">Можно вставить одну или несколько ссылок, base64-подписку, URL подписки или полный JSON/YAML-конфиг.</string>
+    <string name="import_action">Импортировать</string>
+    <string name="import_from_file">Из файла</string>
+    <string name="import_empty_error">Не удалось распознать конфигурацию</string>
+    <string name="import_success">Импортировано профилей: %1$d</string>
+    <string name="import_subscription_loading">Загрузка подписки…</string>
+    <string name="import_subscription_error">Не удалось загрузить подписку: %1$s</string>
+    <string name="profiles_title">Профили</string>
+    <string name="profiles_count">Импортировано: %1$d</string>
+    <string name="profiles_empty">Пока нет импортированных профилей. Нажмите «Импорт», чтобы добавить ссылку, подписку или файл конфигурации.</string>
+    <string name="profile_active">Активен</string>
+    <string name="profile_selected">Профиль выбран</string>
+    <string name="delete">Удалить</string>
+
+    <!-- Per-core settings -->
+    <string name="plugin_configure">Настроить</string>
+    <string name="plugin_selected">выбрано</string>
+    <string name="core_settings_title">Настройки ядра</string>
+    <string name="core_settings_port">Локальный порт прокси</string>
+    <string name="core_settings_log_level">Уровень логирования</string>
+    <string name="core_settings_mode">Режим маршрутизации</string>
+    <string name="core_settings_dns">DNS-сервер (пусто — как в настройках VPN)</string>
+    <string name="core_settings_custom">Свой конфиг для этого ядра</string>
+    <string name="core_settings_custom_hint">JSON для sing-box/Xray или YAML для mihomo (переопределяет профиль)</string>
+    <string name="saved">Сохранено</string>
+    <string name="graph_idle">Ожидание трафика</string>
 </resources>

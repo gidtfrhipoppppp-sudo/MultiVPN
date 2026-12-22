@@ -5,4 +5,15 @@
         <item>WireGuard</item>
         <item>OpenVPN</item>
     </string-array>
+    <string-array name="log_levels">
+        <item>Debug</item>
+        <item>Info</item>
+        <item>Warning</item>
+        <item>Error</item>
+    </string-array>
+    <string-array name="core_modes">
+        <item>Rule</item>
+        <item>Global</item>
+        <item>Direct</item>
+    </string-array>
 </resources>
