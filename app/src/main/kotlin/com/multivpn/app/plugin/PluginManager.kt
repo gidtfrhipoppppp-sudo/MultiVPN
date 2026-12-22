@@ -29,6 +29,7 @@ class PluginManager(
 
     private val states = ConcurrentHashMap<String, CoreState>()
     private val binaryPaths = ConcurrentHashMap<String, String>()
+    private val versions = ConcurrentHashMap<String, String>()
 
     init {
         if (!storageDir.exists()) {
@@ -46,6 +47,9 @@ class PluginManager(
     /** True if the binary file exists on disk. */
     fun isInstalled(id: String): Boolean =
         binaryPath(id)?.let { File(it).exists() } == true
+
+    /** Version of the currently installed core, or empty when unknown. */
+    fun installedVersion(id: String): String = versions[id.lowercase()] ?: ""
 
     /** Runtime state used to render the UI badge. */
     fun state(id: String): CoreState = states[id.lowercase()] ?: CoreState.NOT_INSTALLED
@@ -97,7 +101,8 @@ class PluginManager(
                 makeExecutable(binary)
                 binaryPaths[id] = binary.absolutePath
                 states[id] = CoreState.INSTALLED
-                persistCore(id, binary.absolutePath)
+                versions[id] = core.version
+                persistCore(id, binary.absolutePath, core.version, core.displayName)
 
                 onProgress("${core.displayName} installed at ${binary.absolutePath}")
                 onComplete(Result.success(binary.absolutePath))
@@ -159,6 +164,7 @@ class PluginManager(
             makeExecutable(binary)
             binaryPaths[key] = binary.absolutePath
             states[key] = CoreState.INSTALLED
+            versions[key] = ""
             persistCustomCore(key, displayName, binaryName, binary.absolutePath)
 
             onProgress("$displayName installed at ${binary.absolutePath}")
@@ -200,6 +206,7 @@ class PluginManager(
         }
         states.remove(key)
         binaryPaths.remove(key)
+        versions.remove(key)
         File(storageDir, "$key.json").delete()
         return true
     }
@@ -366,6 +373,7 @@ class PluginManager(
                     if (path.isNotEmpty() && File(path).exists()) {
                         states[id] = CoreState.INSTALLED
                         binaryPaths[id] = path
+                        versions[id] = json.optString("version", "")
                     } else {
                         file.delete()
                     }
@@ -375,10 +383,12 @@ class PluginManager(
             }
     }
 
-    private fun persistCore(id: String, binaryPath: String) {
+    private fun persistCore(id: String, binaryPath: String, version: String, displayName: String) {
         val manifest = JSONObject()
             .put("id", id)
             .put("binaryPath", binaryPath)
+            .put("version", version)
+            .put("displayName", displayName)
             .put("installed", true)
         File(storageDir, "$id.json").writeText(manifest.toString())
     }

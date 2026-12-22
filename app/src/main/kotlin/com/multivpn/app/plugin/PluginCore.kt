@@ -46,7 +46,9 @@ data class CoreStatus(
     val core: PluginCore,
     val state: CoreState,
     val binaryPath: String?,
-    val message: String?
+    val message: String?,
+    /** Version recorded when the core was installed (empty if unknown). */
+    val installedVersion: String? = null
 ) {
     companion object {
         fun fresh(core: PluginCore): CoreStatus =

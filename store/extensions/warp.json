@@ -1,0 +1,13 @@
+{
+  "id": "warp",
+  "name": "Cloudflare WARP (wgcf)",
+  "description": "ViRb3/wgcf — unofficial CLI for Cloudflare WARP. Generates WireGuard config from your WARP account. The config is then run by the sing-box/WireGuard core. NOTE: wgcf has no android-arm64 build; this downloads the linux-arm64 binary which runs on Android via the app's exec environment, or use it to generate a config on a PC and import.",
+  "downloadUrl": "https://github.com/ViRb3/wgcf/releases/download/v2.2.32/wgcf_2.2.32_linux_arm64",
+  "fileName": "wgcf",
+  "archive": false,
+  "archiveFormat": "gz",
+  "binaryName": "wgcf",
+  "version": "2.2.32",
+  "architecture": "linux-arm64",
+  "sha256": ""
+}

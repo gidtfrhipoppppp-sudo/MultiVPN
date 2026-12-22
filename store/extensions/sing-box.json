@@ -1,0 +1,13 @@
+{
+  "id": "sing-box",
+  "name": "Sing-box core",
+  "description": "Universal proxy platform by SagerNet. Supports VMess, VLESS, Trojan, Shadowsocks, Hysteria and more. Recommended for most setups.",
+  "downloadUrl": "https://github.com/SagerNet/sing-box/releases/download/v1.13.18/sing-box-1.13.18-android-arm64.tar.gz",
+  "fileName": "sing-box.tar.gz",
+  "archive": true,
+  "archiveFormat": "tar.gz",
+  "binaryName": "sing-box",
+  "version": "1.13.18",
+  "architecture": "android-arm64",
+  "sha256": ""
+}

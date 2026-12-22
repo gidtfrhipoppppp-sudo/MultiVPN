@@ -1,0 +1,13 @@
+{
+  "id": "clash",
+  "name": "Clash (mihomo) core",
+  "description": "MetaCubeX/mihomo (Clash Meta). Rich rule-based routing and subscription support. Best for multi-server configs.",
+  "downloadUrl": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.29/mihomo-android-arm64-v8-v1.19.29.gz",
+  "fileName": "mihomo.gz",
+  "archive": true,
+  "archiveFormat": "gz",
+  "binaryName": "mihomo",
+  "version": "1.19.29",
+  "architecture": "android-arm64-v8",
+  "sha256": ""
+}

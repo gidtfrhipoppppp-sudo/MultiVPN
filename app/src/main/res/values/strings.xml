@@ -25,7 +25,7 @@
     <string name="plugin_info_subtitle">A core is the engine that speaks your VPN protocol. Install at least one to connect.</string>
     <string name="add_custom_plugin">Add custom core</string>
     <string name="server_binary_title">Server binary detected</string>
-    <string name="server_binary_message">Этот файл предназначен для сервера (x86_64 Linux), а не для Android. Скачайте Android-сборку ядра (arm64 / arm64-v8a).</string>
+    <string name="server_binary_message">This file is built for a server (x86_64 Linux), not Android. Download an Android build of the core (arm64 / arm64-v8a).</string>
 
     <!-- Statistics -->
     <string name="connection_stats">Statistics</string>
@@ -165,4 +165,32 @@
     <string name="imported_yaml_name">Imported YAML</string>
     <string name="profile_default_name">Profile %1$d</string>
     <string name="settings_level">Settings level</string>
+
+    <!-- Jetpack Compose / Material You + repository extension store -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="extension_store_title">Extension store</string>
+    <string name="extension_store_subtitle">Reads store/ from the MultiVPN repository</string>
+    <string name="extension_store_sync">Refresh</string>
+    <string name="extension_store_syncing">Syncing…</string>
+    <string name="extension_store_updated">Store synced: %1$d extensions (%2$d files copied)</string>
+    <string name="extension_store_up_to_date">Store is up to date: %1$d extensions</string>
+    <string name="extension_store_error">Store sync failed: %1$s</string>
+    <string name="extension_store_local_loaded">Loaded %1$d extensions from local store</string>
+    <string name="extension_store_empty">Store has no extensions yet</string>
+    <string name="extension_store_hint">Catalog files are copied automatically from the repository store/ folder into app storage.</string>
+    <string name="action_update">Update</string>
+    <string name="update_available">Update available</string>
+    <string name="theme_dynamic_hint">Material You: on Android 12+ colors follow your wallpaper automatically.</string>
+    <string name="status_details_show">Show details</string>
+    <string name="apps_loaded">Apps loaded: %1$d</string>
+    <string name="log_empty">Log is empty</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="profile_importing">Importing…</string>
+    <string name="profiles_default_subscription">Subscription</string>
+    <string name="settings_saved_short">Saved</string>
+    <string name="stats_upload">Upload</string>
+    <string name="stats_download">Download</string>
+    <string name="stats_connections">Connections</string>
 </resources>

@@ -1,0 +1,13 @@
+{
+  "id": "byedpi",
+  "name": "ByeDPI",
+  "description": "hufrea/byedpi. Local DPI bypass proxy. Splits and manipulates packets to evade deep packet inspection. Lightweight, no server needed.",
+  "downloadUrl": "https://github.com/hufrea/byedpi/releases/download/v0.17.3/byedpi-17.3-aarch64.tar.gz",
+  "fileName": "byedpi.tar.gz",
+  "archive": true,
+  "archiveFormat": "tar.gz",
+  "binaryName": "ciadpi-aarch64",
+  "version": "0.17.3",
+  "architecture": "aarch64",
+  "sha256": ""
+}

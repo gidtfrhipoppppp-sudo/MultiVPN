@@ -1,159 +1,199 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.multivpn.app.ui
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.view.View
-import android.widget.TextView
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.multivpn.app.R
-import com.multivpn.app.databinding.ActivityConnectionStatsBinding
+import com.multivpn.app.data.PreferenceHelper
 import com.multivpn.app.network.ConnectionEntry
-import com.multivpn.app.network.ConnectionTracker
 import com.multivpn.app.network.ConnectionTrackerHolder
+import com.multivpn.app.ui.components.ScreenScaffold
+import com.multivpn.app.ui.components.SectionCard
+import com.multivpn.app.ui.components.formatBytes
+import com.multivpn.app.ui.theme.MultiVpnTheme
+import com.multivpn.app.ui.theme.rememberThemeMode
+import kotlinx.coroutines.delay
 
 class ConnectionStatsActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityConnectionStatsBinding
-    private lateinit var emptyStateText: TextView
-    private val handler = Handler(Looper.getMainLooper())
-    private val adapter = ConnectionStatsAdapter(emptyList())
+    private val prefs by lazy { PreferenceHelper(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityConnectionStatsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.connection_stats)
-        binding.toolbar.setNavigationOnClickListener { finish() }
-
-        binding.statsRecyclerView.layoutManager = LinearLayoutManager(this)
-        binding.statsRecyclerView.adapter = adapter
-        emptyStateText = findViewById(R.id.emptyStateText)
-        binding.resetButton.setOnClickListener {
-            ConnectionTrackerHolder.tracker.reset()
-            refresh()
-        }
-
-        refresh()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        handler.post(refreshRunnable)
-    }
-
-    override fun onPause() {
-        handler.removeCallbacks(refreshRunnable)
-        super.onPause()
-    }
-
-    private val refreshRunnable = object : Runnable {
-        override fun run() {
-            refresh()
-            handler.postDelayed(this, REFRESH_INTERVAL_MS)
-        }
-    }
-
-    private fun refresh() {
-        val entries = ConnectionTrackerHolder.tracker.snapshot()
-        adapter.update(entries)
-        emptyStateText.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
-        binding.summaryValue.text = if (entries.isEmpty()) {
-            getString(R.string.stats_no_data)
-        } else {
-            // Exclude the synthetic "Tunnel total" row from the sums when
-            // per-domain entries exist, otherwise traffic is double-counted.
-            val domainEntries = entries.filter { it.domain != TUNNEL_TOTAL_LABEL }
-            val totalsFrom = domainEntries.ifEmpty { entries }
-            val totalTx = totalsFrom.sumOf { it.uploadedBytes }
-            val totalRx = totalsFrom.sumOf { it.downloadedBytes }
-            val label = if (domainEntries.isNotEmpty()) {
-                "${domainEntries.size} ${getString(R.string.stats_domains)}"
-            } else {
-                getString(R.string.tunnel_total)
+        setContent {
+            val themeMode = rememberThemeMode(prefs)
+            MultiVpnTheme(themeMode) {
+                StatsScreen(onBack = { finish() })
             }
-            getString(
+        }
+    }
+
+    @Composable
+    private fun StatsScreen(onBack: () -> Unit) {
+        var entries by remember { mutableStateOf<List<ConnectionEntry>>(emptyList()) }
+
+        LaunchedEffect(Unit) {
+            while (true) {
+                entries = try {
+                    ConnectionTrackerHolder.tracker.snapshot()
+                } catch (e: Exception) {
+                    emptyList()
+                }
+                delay(REFRESH_INTERVAL_MS)
+            }
+        }
+
+        val domainEntries = entries.filter { it.domain != TUNNEL_TOTAL_LABEL }
+        val totalsFrom = domainEntries.ifEmpty { entries }
+        val totalTx = totalsFrom.sumOf { it.uploadedBytes }
+        val totalRx = totalsFrom.sumOf { it.downloadedBytes }
+        val summary = if (entries.isEmpty()) {
+            stringResource(R.string.stats_no_data)
+        } else {
+            val label = if (domainEntries.isNotEmpty()) {
+                "${domainEntries.size} ${stringResource(R.string.stats_domains)}"
+            } else {
+                stringResource(R.string.tunnel_total)
+            }
+            stringResource(
                 R.string.stats_summary_line,
                 label,
                 formatBytes(totalTx),
                 formatBytes(totalRx)
             )
         }
+
+        ScreenScaffold(
+            title = stringResource(R.string.connection_stats),
+            onBack = onBack,
+            actions = {
+                TextButton(
+                    onClick = {
+                        ConnectionTrackerHolder.tracker.reset()
+                        entries = try {
+                            ConnectionTrackerHolder.tracker.snapshot()
+                        } catch (e: Exception) {
+                            emptyList()
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.reset_stats))
+                }
+            }
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item {
+                    SectionCard(title = stringResource(R.string.connection_summary)) {
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        if (entries.isEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(R.string.stats_empty),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+                items(entries) { entry ->
+                    StatCard(entry)
+                }
+            }
+        }
     }
 
-    private fun formatBytes(bytes: Long): String = when {
-        bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> String.format("%.1f KB", bytes / 1024.0)
-        bytes < 1024 * 1024 * 1024 -> String.format("%.1f MB", bytes / (1024.0 * 1024))
-        else -> String.format("%.2f GB", bytes / (1024.0 * 1024 * 1024))
+    @Composable
+    private fun StatCard(entry: ConnectionEntry) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            ),
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            )
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = if (entry.domain == TUNNEL_TOTAL_LABEL) {
+                        stringResource(R.string.tunnel_total)
+                    } else {
+                        entry.domain
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(
+                        text = "↑ ${formatBytes(entry.uploadedBytes)}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "↓ ${formatBytes(entry.downloadedBytes)}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                    Text(
+                        text = stringResource(R.string.connection_count, entry.connectionCount),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 
     companion object {
         private const val REFRESH_INTERVAL_MS = 1000L
         private const val TUNNEL_TOTAL_LABEL = "Tunnel total"
-    }
-}
-
-data class ConnectionStat(
-    val domain: String,
-    val uploaded: String,
-    val downloaded: String,
-    val connections: String
-)
-
-class ConnectionStatsAdapter(private var items: List<ConnectionEntry>) :
-    RecyclerView.Adapter<ConnectionStatsAdapter.ConnectionHolder>() {
-
-    override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ConnectionHolder {
-        val view = android.view.LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_connection_stat, parent, false)
-        return ConnectionHolder(view)
-    }
-
-    override fun onBindViewHolder(holder: ConnectionHolder, position: Int) {
-        holder.bind(items[position])
-    }
-
-    override fun getItemCount(): Int = items.size
-
-    fun update(newItems: List<ConnectionEntry>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
-
-    companion object {
-        private const val TUNNEL_TOTAL_LABEL = "Tunnel total"
-    }
-
-    class ConnectionHolder(view: android.view.View) : RecyclerView.ViewHolder(view) {
-        private val domainText = view.findViewById<android.widget.TextView>(R.id.domainText)
-        private val uploadText = view.findViewById<android.widget.TextView>(R.id.uploadText)
-        private val downloadText = view.findViewById<android.widget.TextView>(R.id.downloadText)
-        private val connectionCountText = view.findViewById<android.widget.TextView>(R.id.connectionCountText)
-
-        fun bind(item: ConnectionEntry) {
-            val context = itemView.context
-            domainText.text = if (item.domain == ConnectionStatsAdapter.TUNNEL_TOTAL_LABEL) {
-                context.getString(R.string.tunnel_total)
-            } else {
-                item.domain
-            }
-            uploadText.text = "↑ ${formatBytes(item.uploadedBytes)}"
-            downloadText.text = "↓ ${formatBytes(item.downloadedBytes)}"
-            connectionCountText.text =
-                context.getString(R.string.connection_count, item.connectionCount)
-        }
-
-        private fun formatBytes(bytes: Long): String = when {
-            bytes < 1024 -> "$bytes B"
-            bytes < 1024 * 1024 -> String.format("%.1f KB", bytes / 1024.0)
-            bytes < 1024 * 1024 * 1024 -> String.format("%.1f MB", bytes / (1024.0 * 1024))
-            else -> String.format("%.2f GB", bytes / (1024.0 * 1024 * 1024))
-        }
     }
 }

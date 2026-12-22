@@ -1,0 +1,35 @@
+name: Extension Store Sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'store/**'
+      - 'scripts/validate_store.py'
+      - '.github/workflows/store.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'store/**'
+      - 'scripts/validate_store.py'
+
+jobs:
+  validate-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate extension store
+        run: python3 scripts/validate_store.py
+
+      - name: Package store bundle
+        run: tar -czf extension-store.tar.gz store
+
+      - name: Upload store bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-store
+          path: extension-store.tar.gz
+          if-no-files-found: error

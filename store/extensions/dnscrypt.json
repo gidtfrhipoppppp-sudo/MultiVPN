@@ -1,0 +1,13 @@
+{
+  "id": "dnscrypt",
+  "name": "DNSCrypt proxy",
+  "description": "DNSCrypt/dnscrypt-proxy. Flexible DNS proxy with support for encrypted DNS protocols (DNSCrypt, DoH, DoT) and ad-blocking via filter lists.",
+  "downloadUrl": "https://github.com/DNSCrypt/dnscrypt-proxy/releases/download/2.1.18/dnscrypt-proxy-android_arm64-2.1.18.zip",
+  "fileName": "dnscrypt-proxy.zip",
+  "archive": true,
+  "archiveFormat": "zip",
+  "binaryName": "dnscrypt-proxy",
+  "version": "2.1.18",
+  "architecture": "android-arm64",
+  "sha256": ""
+}

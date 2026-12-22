@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "name": "MultiVPN Extension Store",
+  "description": "Extension catalogue read by the app from the repository store/ folder.",
+  "updated": "2026-12-22",
+  "extensions": [
+    {
+      "id": "sing-box",
+      "name": "Sing-box core",
+      "version": "1.13.18",
+      "file": "extensions/sing-box.json"
+    },
+    {
+      "id": "xray",
+      "name": "Xray core",
+      "version": "26.3.27",
+      "file": "extensions/xray.json"
+    },
+    {
+      "id": "clash",
+      "name": "Clash (mihomo) core",
+      "version": "1.19.29",
+      "file": "extensions/clash.json"
+    },
+    {
+      "id": "dnscrypt",
+      "name": "DNSCrypt proxy",
+      "version": "2.1.18",
+      "file": "extensions/dnscrypt.json"
+    },
+    {
+      "id": "byedpi",
+      "name": "ByeDPI",
+      "version": "0.17.3",
+      "file": "extensions/byedpi.json"
+    },
+    {
+      "id": "i2pd",
+      "name": "I2P (i2pd)",
+      "version": "2.61.0",
+      "file": "extensions/i2pd.json"
+    },
+    {
+      "id": "warp",
+      "name": "Cloudflare WARP (wgcf)",
+      "version": "2.2.32",
+      "file": "extensions/warp.json"
+    }
+  ]
+}
