@@ -1,6 +1,7 @@
 package com.multivpn.app.plugin
 
 import android.content.Context
+import android.system.Os
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -8,6 +9,8 @@ import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipInputStream
@@ -65,37 +68,50 @@ class PluginManager(
         val id = core.id.lowercase()
         states[id] = CoreState.DOWNLOADING
         onProgress("Downloading ${core.displayName}...")
-
-        val client = okHttpClient
-        val request = Request.Builder().url(core.downloadUrl).build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IOException("Download failed: HTTP ${response.code}")
-            }
-            val body = response.body ?: throw IOException("Empty response body")
-            val dir = coreDir(id).apply { mkdirs() }
-            val archive = File(dir, core.fileName)
-            onProgress("Saving ${core.fileName}...")
-
-            body.byteStream().use { input ->
-                FileOutputStream(archive).use { output ->
-                    input.copyTo(output)
+        try {
+            val request = Request.Builder().url(core.downloadUrl).build()
+            okHttpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("Download failed: HTTP ${response.code}")
                 }
+                val body = response.body ?: throw IOException("Empty response body")
+                val dir = coreDir(id).apply { mkdirs() }
+                val archive = File(dir, core.fileName)
+                onProgress("Saving ${core.fileName}...")
+
+                body.byteStream().use { input ->
+                    FileOutputStream(archive).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+
+                if (core.sha256.isNotBlank()) {
+                    onProgress("Verifying ${core.fileName} checksum...")
+                    verifySha256(archive, core.sha256)
+                }
+
+                states[id] = CoreState.INSTALLING
+                onProgress("Extracting ${core.binaryName}...")
+
+                val binary = extractBinary(core, archive, dir)
+                makeExecutable(binary)
+                binaryPaths[id] = binary.absolutePath
+                states[id] = CoreState.INSTALLED
+                persistCore(id, binary.absolutePath)
+
+                onProgress("${core.displayName} installed at ${binary.absolutePath}")
+                onComplete(Result.success(binary.absolutePath))
             }
-
-            states[id] = CoreState.INSTALLING
-            onProgress("Extracting ${core.binaryName}...")
-
-            val binary = extractBinary(core, archive, dir)
-            makeExecutable(binary)
-            binaryPaths[id] = binary.absolutePath
-            states[id] = CoreState.INSTALLED
-            persistCore(id, binary.absolutePath)
-
-            onProgress("${core.displayName} installed at ${binary.absolutePath}")
-            onComplete(Result.success(binary.absolutePath))
+        } catch (e: Exception) {
+            // Previously this propagated to the caller and left the core
+            // stuck in DOWNLOADING state forever.
+            states[id] = CoreState.ERROR
+            Timber.e(e, "Download/install failed for ${core.displayName}")
+            onProgress("Install failed for ${core.displayName}: ${e.message}")
+            onComplete(Result.failure(e))
         }
     }
+
 
     /**
      * Install a custom (user-provided) core binary from a local input stream.
@@ -156,7 +172,7 @@ class PluginManager(
 
     /** List of installed custom (non-catalogue) cores. */
     fun customCores(): List<CustomCoreInfo> {
-        val catalogueIds = setOf("sing-box", "xray", "clash", "tor", "dnscrypt", "byedpi", "i2pd", "warp")
+        val catalogueIds = setOf("sing-box", "xray", "clash", "dnscrypt", "byedpi", "i2pd", "warp")
         return storageDir.listFiles { f -> f.isFile && f.extension == "json" }
             ?.mapNotNull { file ->
                 val id = file.nameWithoutExtension.lowercase()
@@ -197,17 +213,102 @@ class PluginManager(
     }
 
     private fun extractTarGz(archive: File, dir: File, binaryName: String): File {
-        // Use the system tar for cross-platform archives that may include
-        // symlinks/permissions tar can't reproduce through the JDK API.
-        val process = ProcessBuilder("tar", "-xzf", archive.absolutePath, "-C", dir.absolutePath)
-            .redirectErrorStream(true)
-            .start()
-        process.inputStream.bufferedReader().use { it.readText() }
-        val exit = process.waitFor()
-        if (exit != 0) {
-            throw IOException("tar extraction failed with exit code $exit")
+        // Pure-Kotlin tar reader over the gzip stream. The previous version
+        // shelled out to a system `tar` binary, which does not exist inside
+        // an Android app sandbox, so every tar.gz core failed to install.
+        GZIPInputStream(archive.inputStream()).use { gz ->
+            val header = ByteArray(512)
+            while (true) {
+                if (readFully(gz, header) < 512) break
+                if (header.all { it == 0.toByte() }) break
+                val name = String(header, 0, 100, Charsets.UTF_8).trim('\u0000', ' ')
+                val size = parseTarSize(header)
+                val typeFlag = header[156].toInt().toChar()
+                val isRegular = typeFlag == '0' || typeFlag == '\u0000'
+                val safeName = safeRelativePath(name)
+                if (isRegular && safeName.isNotBlank()) {
+                    val target = File(dir, safeName)
+                    target.parentFile?.mkdirs()
+                    var remaining = size
+                    val buf = ByteArray(8192)
+                    FileOutputStream(target).use { out ->
+                        while (remaining > 0) {
+                            val toRead = minOf(buf.size.toLong(), remaining).toInt()
+                            val n = gz.read(buf, 0, toRead)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            remaining -= n
+                        }
+                    }
+                    skipFully(gz, tarPadding(size))
+                } else {
+                    skipFully(gz, size + tarPadding(size))
+                }
+            }
         }
         return findBinary(dir, binaryName)
+    }
+
+    private fun readFully(input: InputStream, target: ByteArray): Int {
+        var total = 0
+        while (total < target.size) {
+            val n = input.read(target, total, target.size - total)
+            if (n < 0) break
+            total += n
+        }
+        return total
+    }
+
+    private fun skipFully(input: InputStream, count: Long) {
+        var remaining = count
+        val buf = ByteArray(8192)
+        while (remaining > 0) {
+            val n = input.read(buf, 0, minOf(buf.size.toLong(), remaining).toInt())
+            if (n < 0) break
+            remaining -= n
+        }
+    }
+
+    private fun tarPadding(size: Long): Long = (512L - (size % 512L)) % 512L
+
+    private fun parseTarSize(header: ByteArray): Long {
+        // Size field: 12 bytes at offset 124. ASCII octal, or base-256 when
+        // the high bit of the first byte is set (GNU tar large files).
+        if (header[124].toInt() and 0x80 != 0) {
+            var value = (header[124].toLong() and 0x7F)
+            for (i in 125 until 136) {
+                value = (value shl 8) or (header[i].toLong() and 0xFF)
+            }
+            return value
+        }
+        val text = String(header, 124, 12, Charsets.US_ASCII).trim('\u0000', ' ')
+        return text.toLongOrNull(8) ?: 0L
+    }
+
+    /** Tar entry name sanitised against path traversal outside [dir]. */
+    private fun safeRelativePath(name: String): String =
+        name.replace('\\', '/')
+            .trimStart('/')
+            .split('/')
+            .filter { it.isNotEmpty() && it != "." && it != ".." }
+            .joinToString("/")
+
+    private fun verifySha256(file: File, expectedHex: String) {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(8192)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        if (!actual.equals(expectedHex.trim(), ignoreCase = true)) {
+            throw IOException(
+                "SHA-256 mismatch for ${file.name}: expected $expectedHex, got $actual"
+            )
+        }
     }
 
     private fun extractZip(archive: File, dir: File, binaryName: String): File {
@@ -244,13 +345,14 @@ class PluginManager(
     }
 
     private fun makeExecutable(file: File) {
-        val process = ProcessBuilder("chmod", "755", file.absolutePath)
-            .redirectErrorStream(true)
-            .start()
-        process.inputStream.bufferedReader().use { it.readText() }
-        val exit = process.waitFor()
-        if (exit != 0) {
-            Timber.w("chmod 755 failed for ${file.absolutePath} (exit $exit)")
+        // No external `chmod` binary exists in the app sandbox; use the API.
+        try {
+            Os.chmod(file.absolutePath, 493) // 0755
+        } catch (e: Exception) {
+            Timber.w(e, "Os.chmod failed for ${file.absolutePath}, falling back to setExecutable")
+            if (!file.setExecutable(true, false)) {
+                Timber.w("setExecutable failed for ${file.absolutePath}")
+            }
         }
     }
 

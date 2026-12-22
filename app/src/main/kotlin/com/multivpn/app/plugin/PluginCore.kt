@@ -15,7 +15,9 @@ data class PluginCore(
     val archiveFormat: ArchiveFormat,
     val binaryName: String,
     val version: String,
-    val architecture: String
+    val architecture: String,
+    /** Optional SHA-256 hex of the download archive; verified when present. */
+    val sha256: String = ""
 )
 
 enum class ArchiveFormat {

@@ -61,10 +61,18 @@ class ConnectionStatsActivity : AppCompatActivity() {
         binding.summaryValue.text = if (entries.isEmpty()) {
             getString(R.string.stats_no_data)
         } else {
-            val totalTx = entries.sumOf { it.uploadedBytes }
-            val totalRx = entries.sumOf { it.downloadedBytes }
-            "${entries.size} ${getString(R.string.stats_domains)} • " +
-                "↑ ${formatBytes(totalTx)} • ↓ ${formatBytes(totalRx)}"
+            // Exclude the synthetic "Tunnel total" row from the sums when
+            // per-domain entries exist, otherwise traffic is double-counted.
+            val domainEntries = entries.filter { it.domain != TUNNEL_TOTAL_LABEL }
+            val totalsFrom = domainEntries.ifEmpty { entries }
+            val totalTx = totalsFrom.sumOf { it.uploadedBytes }
+            val totalRx = totalsFrom.sumOf { it.downloadedBytes }
+            val label = if (domainEntries.isNotEmpty()) {
+                "${domainEntries.size} ${getString(R.string.stats_domains)}"
+            } else {
+                TUNNEL_TOTAL_LABEL
+            }
+            "$label • ↑ ${formatBytes(totalTx)} • ↓ ${formatBytes(totalRx)}"
         }
     }
 
@@ -77,6 +85,7 @@ class ConnectionStatsActivity : AppCompatActivity() {
 
     companion object {
         private const val REFRESH_INTERVAL_MS = 1000L
+        private const val TUNNEL_TOTAL_LABEL = "Tunnel total"
     }
 }
 

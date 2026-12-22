@@ -1,3 +1,23 @@
-.trash/
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Firebase (real config is injected locally / by CI secrets, never commit it)
+app/google-services.json
+
+# OS / editors
+.DS_Store
+.idea/
+*.iml
+
+# Python (misc tooling scripts in this repo)
 __pycache__/
 *.pyc
+.trash/

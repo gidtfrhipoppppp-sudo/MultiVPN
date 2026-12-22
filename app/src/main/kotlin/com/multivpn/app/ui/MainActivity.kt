@@ -1,6 +1,8 @@
 package com.multivpn.app.ui
 
+import android.Manifest
 import android.app.AlertDialog
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
@@ -57,6 +59,7 @@ class MainActivity : AppCompatActivity() {
     private var vpnActive = false
     private var selectedCoreId: String? = null
     private var vpnBinaryPath: String? = null
+    private var vpnCoreId: String? = null
     private var vpnPrepareIntent: Intent? = null
 
     private val pickBinaryLauncher =
@@ -88,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         analyticsCheckBox = findViewById(R.id.analyticsCheckBox)
 
         setupUI()
+        requestNotificationPermissionIfNeeded()
         loadPluginCatalog()
     }
 
@@ -108,13 +112,21 @@ class MainActivity : AppCompatActivity() {
             pickBinaryLauncher.launch(arrayOf("*/*"))
         }
 
+        val prefs = PreferenceHelper(this)
+        autoConnectCheckBox.isChecked = prefs.autoConnect
+        killSwitchCheckBox.isChecked = prefs.killSwitch
+        analyticsCheckBox.isChecked = prefs.analyticsEnabled
+
         autoConnectCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            prefs.autoConnect = isChecked
             Timber.d("Auto-connect set to $isChecked")
         }
         killSwitchCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            prefs.killSwitch = isChecked
             Timber.d("Kill switch set to $isChecked")
         }
         analyticsCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            prefs.analyticsEnabled = isChecked
             Timber.d("Telemetry set to $isChecked")
         }
     }
@@ -170,9 +182,12 @@ class MainActivity : AppCompatActivity() {
     private fun installCustomBinary(uri: Uri) {
         val sourceName = uri.lastPathSegment ?: uri.toString()
         val displayName = sourceName.substringAfterLast('/').ifBlank { "Custom core" }
-        val binaryName = displayName.substringAfterLast('.').let {
-            if (it.isBlank() || it == displayName) displayName else displayName
-        }
+        val binaryName = displayName
+            .removeSuffix(".gz")
+            .removeSuffix(".tar")
+            .removeSuffix(".zip")
+            .substringBeforeLast('.', displayName)
+            .ifBlank { displayName }
         val id = "custom-" + System.currentTimeMillis()
 
         appendLog("Installing custom plugin: $displayName")
@@ -219,10 +234,17 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Find the first installed core to use as the proxy engine.
+        // Pick the installed core the service can actually run as a local
+        // proxy, in preference order; custom binaries are inferred by name.
         val statuses = pluginRepository.statuses()
-        val installed = statuses.firstOrNull {
-            it.state == com.multivpn.app.plugin.CoreState.INSTALLED && !it.binaryPath.isNullOrEmpty()
+        val preferredIds = listOf("sing-box", "xray", "clash")
+        val installed = preferredIds.firstNotNullOfOrNull { preferredId ->
+            statuses.firstOrNull {
+                it.core.id.equals(preferredId, ignoreCase = true) &&
+                    it.state == CoreState.INSTALLED && !it.binaryPath.isNullOrEmpty()
+            }
+        } ?: statuses.firstOrNull {
+            it.state == CoreState.INSTALLED && !it.binaryPath.isNullOrEmpty()
         }
         if (installed == null) {
             appendLog("No core installed. Download a core (sing-box/Xray/Clash) first.")
@@ -236,23 +258,38 @@ class MainActivity : AppCompatActivity() {
 
         selectedCoreId = installed.core.id
         val binaryPath = installed.binaryPath!!
-        appendLog("Starting ${installed.core.displayName}...")
+        val coreId = inferCoreId(installed.core)
+        appendLog("Starting ${installed.core.displayName} ($coreId)...")
 
         val prepareIntent = VpnService.prepare(this)
         if (prepareIntent != null) {
             vpnPrepareIntent = prepareIntent
             vpnBinaryPath = binaryPath
+            vpnCoreId = coreId
             startActivityForResult(prepareIntent, REQ_VPN_PERMISSION)
         } else {
             // Already authorised — start the service directly.
-            startVpnService(binaryPath)
+            startVpnService(binaryPath, coreId)
         }
     }
 
-    private fun startVpnService(binaryPath: String) {
+    /** Map a catalogue/custom core to the CLI dialect the service drives. */
+    private fun inferCoreId(core: PluginCore): String {
+        val id = core.id.lowercase()
+        if (id in setOf("sing-box", "xray", "clash", "mihomo")) return id
+        val haystack = "${core.binaryName} ${core.displayName}".lowercase()
+        return when {
+            haystack.contains("mihomo") || haystack.contains("clash") -> "clash"
+            haystack.contains("xray") -> "xray"
+            else -> "sing-box"
+        }
+    }
+
+    private fun startVpnService(binaryPath: String, coreId: String?) {
         val serviceIntent = Intent(this, MultiVpnService::class.java).apply {
             action = MultiVpnService.ACTION_CONNECT
             putExtra(MultiVpnService.EXTRA_BINARY_PATH, binaryPath)
+            putExtra(MultiVpnService.EXTRA_CORE_ID, coreId)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(serviceIntent)
@@ -278,11 +315,12 @@ class MainActivity : AppCompatActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_VPN_PERMISSION) {
             if (resultCode == RESULT_OK && vpnBinaryPath != null) {
-                startVpnService(vpnBinaryPath!!)
+                startVpnService(vpnBinaryPath!!, vpnCoreId)
             } else {
                 appendLog("VPN permission denied")
             }
             vpnBinaryPath = null
+            vpnCoreId = null
             vpnPrepareIntent = null
         }
     }
@@ -294,7 +332,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun appendLog(message: String) {
         val current = logTextView.text.toString()
-        logTextView.text = "$current\n$message"
+        val combined = if (current.isEmpty()) message else "$current\n$message"
+        // Keep only the tail so a long download/core session cannot grow the
+        // TextView (and its layout pass) without bound.
+        logTextView.text =
+            if (combined.length > MAX_LOG_CHARS) combined.takeLast(MAX_LOG_CHARS) else combined
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQ_NOTIFICATION_PERMISSION
+            )
+        }
     }
 
     override fun onDestroy() {
@@ -307,6 +361,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_VPN_PERMISSION = 1001
+        private const val REQ_NOTIFICATION_PERMISSION = 1002
+        private const val MAX_LOG_CHARS = 20000
     }
 }
 

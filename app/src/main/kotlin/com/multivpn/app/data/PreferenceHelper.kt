@@ -3,6 +3,8 @@ package com.multivpn.app.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 
 /**
  * Experience level chosen by the user during the OOBE flow.
@@ -33,8 +35,11 @@ enum class ExperienceLevel(val id: String, val order: Int) {
  */
 class PreferenceHelper(context: Context) {
 
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    // Encrypted at rest (AES256-GCM/SIV). Custom configs can contain
+    // server credentials; plain MODE_PRIVATE prefs leaked them into backups.
+    // Falls back to plain prefs if the device keystore is unavailable —
+    // note existing plain installs keep working via that fallback path.
+    private val prefs: SharedPreferences = createPrefs(context.applicationContext)
 
     var experienceLevel: ExperienceLevel
         get() = ExperienceLevel.fromId(prefs.getString(KEY_LEVEL, null))
@@ -55,6 +60,10 @@ class PreferenceHelper(context: Context) {
     var notifications: Boolean
         get() = prefs.getBoolean(KEY_NOTIFICATIONS, true)
         set(value) = prefs.edit { putBoolean(KEY_NOTIFICATIONS, value) }
+
+    var analyticsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_ANALYTICS, false)
+        set(value) = prefs.edit { putBoolean(KEY_ANALYTICS, value) }
 
     var debugMode: Boolean
         get() = prefs.getBoolean(KEY_DEBUG_MODE, false)
@@ -100,6 +109,23 @@ class PreferenceHelper(context: Context) {
         set(value) = prefs.edit { putBoolean(KEY_BYPASS_LAN, value) }
 
     companion object {
+        private fun createPrefs(context: Context): SharedPreferences {
+            return try {
+                val masterKey = MasterKey.Builder(context)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build()
+                EncryptedSharedPreferences.create(
+                    context,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                )
+            } catch (e: Exception) {
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            }
+        }
+
         private const val PREFS_NAME = "app_settings"
         private const val KEY_LEVEL = "experience_level"
         private const val KEY_OOBE_DONE = "oobe_completed"
@@ -116,5 +142,6 @@ class PreferenceHelper(context: Context) {
         private const val KEY_CUSTOM_CONFIG = "custom_config"
         private const val KEY_PER_APP = "per_app_packages"
         private const val KEY_BYPASS_LAN = "bypass_lan"
+        private const val KEY_ANALYTICS = "analytics_enabled"
     }
 }

@@ -10,7 +10,7 @@ class PluginManagerTest {
 
     @Test
     fun freshCore_isNotInstalled_andHasNoBinaryPath() {
-        val storageDir = createTempDir()
+        val storageDir = java.nio.file.Files.createTempDirectory("plugin-manager-test").toFile()
         val manager = PluginManager(storageDir)
 
         assertFalse(manager.isInstalled("sing-box"))
@@ -19,7 +19,7 @@ class PluginManagerTest {
 
     @Test
     fun uninstall_removesPersistedState() {
-        val storageDir = createTempDir()
+        val storageDir = java.nio.file.Files.createTempDirectory("plugin-manager-test").toFile()
 
         // Simulate a previously persisted core so loadPersistedCores picks it up.
         val coreDir = File(storageDir, "xray").apply { mkdirs() }

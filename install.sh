@@ -2,7 +2,7 @@
 
 : "${PROFILE:=${HOME}/.bashrc}"
 cd ~ || exit
-if [ "$PROFILE" != '/dev/null' ]; then
+if [ "$PROFILE" != '/dev/null' ] && ! grep -q 'JAVA_HOME' "$PROFILE"; then
 cat >> "$PROFILE" <<'EOF'
 
 export JAVA_HOME="$PREFIX/lib/jvm/java-21-openjdk"

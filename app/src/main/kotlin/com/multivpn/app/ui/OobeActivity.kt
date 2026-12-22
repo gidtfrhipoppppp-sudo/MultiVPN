@@ -70,18 +70,7 @@ class OobeActivity : AppCompatActivity() {
                 archiveFormat = com.multivpn.app.plugin.ArchiveFormat.GZ,
                 binaryName = "mihomo",
                 version = "1.19.29",
-                architecture = "android-arm64-v"
-            ),
-            PluginCore(
-                id = "tor",
-                displayName = "Tor core",
-                description = "The Tor Project. Anonymous communication over the Tor network. Distributed inside the Orbot APK.",
-                downloadUrl = "",
-                fileName = "orbot.apk",
-                archiveFormat = com.multivpn.app.plugin.ArchiveFormat.ZIP,
-                binaryName = "tor",
-                version = "0.4.9.11",
-                architecture = "universal (Orbot)"
+                architecture = "android-arm64-v8"
             ),
             PluginCore(
                 id = "dnscrypt",

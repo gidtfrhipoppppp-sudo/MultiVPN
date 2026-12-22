@@ -1,5 +1,7 @@
 package com.multivpn.app.plugin
 
+import android.os.Handler
+import android.os.Looper
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -31,22 +33,25 @@ class PluginRepository(
      * @param onResult invoked on the calling (main) thread
      */
     fun fetchCatalog(manifestUrl: String, onResult: (Result<List<PluginCore>>) -> Unit) {
+        val mainHandler = Handler(Looper.getMainLooper())
         executor.execute {
             try {
                 val request = Request.Builder().url(manifestUrl).build()
-                okHttpClient.newCall(request).execute().use { response ->
+                val cores = okHttpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
                         throw IOException("Manifest request failed: HTTP ${response.code}")
                     }
                     val body = response.body?.string()
                         ?: throw IOException("Manifest body was empty")
-                    val cores = parseManifest(JSONObject(body))
-                    cachedCores = cores
-                    onResult(Result.success(cores))
+                    parseManifest(JSONObject(body))
                 }
+                cachedCores = cores
+                // The network call runs on the executor; deliver on the main
+                // thread as documented, callers touch views in the callback.
+                mainHandler.post { onResult(Result.success(cores)) }
             } catch (e: Exception) {
                 Timber.e(e, "Failed to fetch plugin catalog")
-                onResult(Result.failure(e))
+                mainHandler.post { onResult(Result.failure(e)) }
             }
         }
     }
@@ -112,7 +117,8 @@ class PluginRepository(
                     archiveFormat = format,
                     binaryName = item.optString("binaryName", item.optString("id")),
                     version = item.optString("version", ""),
-                    architecture = item.optString("architecture", "")
+                    architecture = item.optString("architecture", ""),
+                    sha256 = item.optString("sha256", "")
                 )
             )
         }

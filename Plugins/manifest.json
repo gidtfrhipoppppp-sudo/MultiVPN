@@ -28,25 +28,13 @@
       "id": "clash",
       "name": "Clash (mihomo) core",
       "description": "MetaCubeX/mihomo (Clash Meta). Rich rule-based routing and subscription support. Best for multi-server configs.",
-      "downloadUrl": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.29/mihomo-android-arm64-v-v1.19.29.gz",
+      "downloadUrl": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.29/mihomo-android-arm64-v8-v1.19.29.gz",
       "fileName": "mihomo.gz",
       "archive": true,
       "archiveFormat": "gz",
       "binaryName": "mihomo",
       "version": "1.19.29",
-      "architecture": "android-arm64-v"
-    },
-    {
-      "id": "tor",
-      "name": "Tor core",
-      "description": "The Tor Project. Anonymous communication over the Tor network. Distributed inside the Orbot APK — install Orbot from F-Droid/Play Store, then this entry launches the bundled tor binary. Alternatively, extract tor from the Orbot APK manually.",
-      "downloadUrl": "https://github.com/guardianproject/orbot-android/releases/download/17.9.5-RC-4-tor-0.4.9.11/Orbot-17.9.5-RC-4-tor-0.4.9.11-fullperm-universal-release.apk",
-      "fileName": "orbot.apk",
-      "archive": false,
-      "archiveFormat": "zip",
-      "binaryName": "tor",
-      "version": "0.4.9.11",
-      "architecture": "universal (from Orbot APK)"
+      "architecture": "android-arm64-v8"
     },
     {
       "id": "dnscrypt",
@@ -68,7 +56,7 @@
       "fileName": "byedpi.tar.gz",
       "archive": true,
       "archiveFormat": "tar.gz",
-      "binaryName": "ciadpi",
+      "binaryName": "ciadpi-aarch64",
       "version": "0.17.3",
       "architecture": "aarch64"
     },
@@ -80,7 +68,7 @@
       "fileName": "i2pd-android.zip",
       "archive": true,
       "archiveFormat": "zip",
-      "binaryName": "i2pd",
+      "binaryName": "i2pd-aarch64",
       "version": "2.61.0",
       "architecture": "android-arm64"
     },
