@@ -2,8 +2,11 @@ package com.multivpn.app.ui
 
 import android.Manifest
 import android.app.AlertDialog
-import android.content.pm.PackageManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
@@ -15,6 +18,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -24,6 +28,7 @@ import com.multivpn.app.plugin.CoreStatus
 import com.multivpn.app.plugin.PluginCore
 import com.multivpn.app.plugin.ServerBinaryException
 import com.multivpn.app.vpn.MultiVpnService
+import com.multivpn.app.vpn.VpnState
 import com.multivpn.app.plugin.PluginManager
 import com.multivpn.app.data.PreferenceHelper
 import com.multivpn.app.plugin.PluginRepository
@@ -57,6 +62,7 @@ class MainActivity : AppCompatActivity() {
 
     private var vpnActive = false
     private var pendingCoreName: String? = null
+    private var vpnStateReceiverRegistered = false
     private var selectedCoreId: String? = null
     private var vpnBinaryPath: String? = null
     private var vpnCoreId: String? = null
@@ -66,6 +72,16 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
             if (uri != null) installCustomBinary(uri)
         }
+
+    private val vpnStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != VpnState.ACTION) return
+            applyVpnState(
+                intent.getStringExtra(VpnState.EXTRA_STATE) ?: VpnState.DISCONNECTED,
+                intent.getStringExtra(VpnState.EXTRA_DETAIL).orEmpty()
+            )
+        }
+    }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,6 +110,8 @@ class MainActivity : AppCompatActivity() {
         setupUI()
         requestNotificationPermissionIfNeeded()
         loadPluginCatalog()
+        registerVpnStateReceiver()
+        applyVpnState(VpnState.state, VpnState.detail)
     }
 
     private fun setupUI() {
@@ -348,6 +366,51 @@ class MainActivity : AppCompatActivity() {
         statusDetail.text = detail
     }
 
+    private fun registerVpnStateReceiver() {
+        if (vpnStateReceiverRegistered) return
+        ContextCompat.registerReceiver(
+            this,
+            vpnStateReceiver,
+            IntentFilter(VpnState.ACTION),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        vpnStateReceiverRegistered = true
+    }
+
+    private fun applyVpnState(state: String, detail: String) {
+        when (state) {
+            VpnState.CONNECTED -> {
+                vpnActive = true
+                vpnToggleButton.setText(R.string.disconnect)
+                updateStatus(
+                    R.string.vpn_connected,
+                    detail.ifBlank { getString(R.string.status_detail_idle) }
+                )
+            }
+            VpnState.CONNECTING -> {
+                vpnActive = true
+                vpnToggleButton.setText(R.string.disconnect)
+                updateStatus(
+                    R.string.status_connecting,
+                    detail.ifBlank { getString(R.string.status_detail_idle) }
+                )
+            }
+            VpnState.ERROR -> {
+                vpnActive = false
+                vpnToggleButton.setText(R.string.connect)
+                updateStatus(
+                    R.string.vpn_disconnected,
+                    detail.ifBlank { getString(R.string.status_detail_idle) }
+                )
+            }
+            else -> {
+                vpnActive = false
+                vpnToggleButton.setText(R.string.connect)
+                updateStatus(R.string.vpn_disconnected, getString(R.string.status_detail_idle))
+            }
+        }
+    }
+
     private fun appendLog(message: String) {
         val current = logTextView.text.toString()
         val combined = if (current.isEmpty()) message else "$current\n$message"
@@ -371,7 +434,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (vpnActive) stopVpn()
+        if (vpnStateReceiverRegistered) {
+            unregisterReceiver(vpnStateReceiver)
+            vpnStateReceiverRegistered = false
+        }
+        // Only tear the tunnel down when the activity is really going away;
+        // a rotation must not disconnect an active VPN.
+        if (vpnActive && isFinishing) stopVpn()
         pluginRepository.shutdown()
         executor.shutdownNow()
         Timber.d("MainActivity destroyed")

@@ -67,6 +67,7 @@ class MultiVpnService : AndroidVpnService() {
         if (binaryPath.isNullOrEmpty()) {
             Timber.e("No core binary path provided")
             updateNotification("No core selected")
+            VpnState.update(this, VpnState.ERROR, "No core selected")
             stopSelf()
             return
         }
@@ -74,10 +75,14 @@ class MultiVpnService : AndroidVpnService() {
         val coreId = intent.getStringExtra(EXTRA_CORE_ID)
         if (!CoreConfig.isSupportedProxyCore(coreId)) {
             Timber.e("Unsupported core for VPN connection: $coreId")
-            updateNotification("Unsupported core: $coreId — use sing-box, Xray or mihomo")
+            val message = "Unsupported core: $coreId — use sing-box, Xray or mihomo"
+            updateNotification(message)
+            VpnState.update(this, VpnState.ERROR, message)
             stopSelf()
             return
         }
+
+        VpnState.update(this, VpnState.CONNECTING, coreId?.let { "Core: $it" } ?: "")
 
         if (coreRunner.isRunning()) {
             Timber.d("Core already running")
@@ -95,6 +100,7 @@ class MultiVpnService : AndroidVpnService() {
         } catch (e: Exception) {
             Timber.e(e, "Failed to write core config")
             updateNotification("Failed to write core config: ${e.message}")
+            VpnState.update(this, VpnState.ERROR, "Failed to write core config: ${e.message}")
             cleanup()
             stopSelf()
             return
@@ -108,6 +114,7 @@ class MultiVpnService : AndroidVpnService() {
         } catch (e: Exception) {
             Timber.e(e, "Failed to start core")
             updateNotification("Core failed to start: ${e.message}")
+            VpnState.update(this, VpnState.ERROR, "Core failed to start: ${e.message}")
             cleanup()
             stopSelf()
             return
@@ -118,6 +125,7 @@ class MultiVpnService : AndroidVpnService() {
             // foreground notification claiming the VPN is up.
             cleanup()
             updateNotification("Failed to establish tunnel")
+            VpnState.update(this, VpnState.ERROR, "Failed to establish tunnel")
             stopSelf()
             return
         }
@@ -125,6 +133,7 @@ class MultiVpnService : AndroidVpnService() {
         updateNotification(
             "VPN active — traffic routed via ${CoreConfig.LOCAL_HOST}:${CoreConfig.LOCAL_PORT}"
         )
+        VpnState.update(this, VpnState.CONNECTED, "Core: $coreId")
     }
 
     private fun establishTunnel(prefs: PreferenceHelper): Boolean {
@@ -226,6 +235,7 @@ class MultiVpnService : AndroidVpnService() {
         Timber.d("Disconnecting VPN...")
         cleanup()
         stopForeground(STOP_FOREGROUND_REMOVE)
+        VpnState.update(this, VpnState.DISCONNECTED)
         stopSelf()
     }
 
@@ -257,6 +267,10 @@ class MultiVpnService : AndroidVpnService() {
         destroyed.set(true)
         executor.shutdownNow()
         cleanup()
+        // Keep an ERROR visible; otherwise the service ending means "off".
+        if (VpnState.state != VpnState.ERROR) {
+            VpnState.update(this, VpnState.DISCONNECTED)
+        }
         super.onDestroy()
         Timber.d("VPN Service destroyed")
     }
