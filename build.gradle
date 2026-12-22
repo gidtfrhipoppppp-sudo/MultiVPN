@@ -15,7 +15,11 @@ ext {
     // SDK versions
     compileSdkVersion = 34
     minSdkVersion = 24
-    targetSdkVersion = 34
+    // Keep targetSdk <= 28: Android 10+ (API 29) blocks execve() on files
+    // in the app home directory for apps targeting 29+, which prevents the
+    // downloaded sing-box/Xray/mihomo binaries from running
+    // ("Failed to exec core binary ... error=13, Permission denied").
+    targetSdkVersion = 28
     
     // Dependency versions
     kotlinVersion = '1.9.10'

@@ -15,7 +15,8 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
-        android:theme="@style/Theme.MultiVPN">
+        android:theme="@style/Theme.MultiVPN"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name="com.multivpn.app.ui.MainActivity"

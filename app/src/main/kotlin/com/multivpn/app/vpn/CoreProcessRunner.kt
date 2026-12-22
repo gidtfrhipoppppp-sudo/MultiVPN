@@ -47,6 +47,11 @@ class CoreProcessRunner {
         if (!binary.exists()) {
             throw IOException("Core binary not found: $binaryPath")
         }
+        if (!binary.canExecute()) {
+            // Repair permissions for cores installed by older builds or
+            // restored from backup without the executable bit.
+            binary.setExecutable(true, false)
+        }
 
         val command = buildCommand(binaryPath, configPath, coreId)
         Timber.d("Starting core: ${command.joinToString(" ")}")
