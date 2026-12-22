@@ -620,7 +620,7 @@ class VpnPacketForwarder(
         while (sum ushr 16 != 0L) {
             sum = (sum and 0xFFFF) + (sum ushr 16)
         }
-        return (~sum.toInt()) and 0xFFFF
+        return sum.toInt().inv() and 0xFFFF
     }
 
     // ---------------------------------------------------------------- helpers
