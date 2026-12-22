@@ -57,11 +57,13 @@ private class PluginInfoAdapter(private val items: List<PluginCore>) :
     override fun getItemCount(): Int = items.size
 
     class Holder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
+        private val badge = view.findViewById<android.widget.TextView>(R.id.coreBadgeText)
         private val name = view.findViewById<android.widget.TextView>(R.id.coreNameText)
         private val desc = view.findViewById<android.widget.TextView>(R.id.coreDescriptionText)
         private val version = view.findViewById<android.widget.TextView>(R.id.coreVersionText)
 
         fun bind(core: PluginCore) {
+            badge.text = core.displayName.trim().firstOrNull()?.uppercase() ?: "?"
             name.text = core.displayName
             desc.text = core.description
             version.text = "v${core.version} • ${core.architecture}"

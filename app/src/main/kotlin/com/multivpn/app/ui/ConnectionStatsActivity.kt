@@ -3,6 +3,8 @@ package com.multivpn.app.ui
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,6 +17,7 @@ import com.multivpn.app.network.ConnectionTrackerHolder
 class ConnectionStatsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityConnectionStatsBinding
+    private lateinit var emptyStateText: TextView
     private val handler = Handler(Looper.getMainLooper())
     private val adapter = ConnectionStatsAdapter(emptyList())
 
@@ -30,6 +33,7 @@ class ConnectionStatsActivity : AppCompatActivity() {
 
         binding.statsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.statsRecyclerView.adapter = adapter
+        emptyStateText = findViewById(R.id.emptyStateText)
         binding.resetButton.setOnClickListener {
             ConnectionTrackerHolder.tracker.reset()
             refresh()
@@ -58,6 +62,7 @@ class ConnectionStatsActivity : AppCompatActivity() {
     private fun refresh() {
         val entries = ConnectionTrackerHolder.tracker.snapshot()
         adapter.update(entries)
+        emptyStateText.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
         binding.summaryValue.text = if (entries.isEmpty()) {
             getString(R.string.stats_no_data)
         } else {

@@ -11,15 +11,13 @@ import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.CheckBox
-import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.multivpn.app.R
 import com.multivpn.app.plugin.CoreState
 import com.multivpn.app.plugin.CoreStatus
@@ -48,15 +46,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var connectionsButton: Button
     private lateinit var addCustomPluginButton: Button
     private lateinit var addonRecyclerView: RecyclerView
-    private lateinit var connectionListView: ListView
+    private lateinit var statusLabel: TextView
+    private lateinit var statusDetail: TextView
     private lateinit var logTextView: TextView
-    private lateinit var autoConnectCheckBox: CheckBox
-    private lateinit var killSwitchCheckBox: CheckBox
-    private lateinit var analyticsCheckBox: CheckBox
+    private lateinit var autoConnectCheckBox: SwitchMaterial
+    private lateinit var killSwitchCheckBox: SwitchMaterial
+    private lateinit var analyticsCheckBox: SwitchMaterial
 
     private val pluginAdapter by lazy { PluginListAdapter(emptyList()) { core -> downloadCore(core) } }
 
     private var vpnActive = false
+    private var pendingCoreName: String? = null
     private var selectedCoreId: String? = null
     private var vpnBinaryPath: String? = null
     private var vpnCoreId: String? = null
@@ -84,7 +84,8 @@ class MainActivity : AppCompatActivity() {
         connectionsButton = findViewById(R.id.connections_button)
         addCustomPluginButton = findViewById(R.id.addCustomPluginButton)
         addonRecyclerView = findViewById(R.id.addonListView)
-        connectionListView = findViewById(R.id.connectionListView)
+        statusLabel = findViewById(R.id.statusLabel)
+        statusDetail = findViewById(R.id.statusDetail)
         logTextView = findViewById(R.id.logTextView)
         autoConnectCheckBox = findViewById(R.id.autoConnectCheckBox)
         killSwitchCheckBox = findViewById(R.id.killSwitchCheckBox)
@@ -96,6 +97,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupUI() {
+        updateStatus(R.string.vpn_disconnected, getString(R.string.status_detail_idle))
+
         vpnToggleButton.setOnClickListener {
             toggleVpnState()
         }
@@ -257,6 +260,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         selectedCoreId = installed.core.id
+        pendingCoreName = installed.core.displayName
         val binaryPath = installed.binaryPath!!
         val coreId = inferCoreId(installed.core)
         appendLog("Starting ${installed.core.displayName} ($coreId)...")
@@ -298,6 +302,11 @@ class MainActivity : AppCompatActivity() {
         }
         vpnActive = true
         vpnToggleButton.text = getString(R.string.disconnect)
+        updateStatus(
+            R.string.status_connecting,
+            pendingCoreName?.let { getString(R.string.status_detail_core, it) }
+                ?: getString(R.string.status_detail_idle)
+        )
         appendLog("VPN service started")
     }
 
@@ -307,7 +316,9 @@ class MainActivity : AppCompatActivity() {
         }
         startService(serviceIntent)
         vpnActive = false
+        pendingCoreName = null
         vpnToggleButton.text = getString(R.string.connect)
+        updateStatus(R.string.vpn_disconnected, getString(R.string.status_detail_idle))
         appendLog("VPN service stopped")
     }
 
@@ -318,16 +329,23 @@ class MainActivity : AppCompatActivity() {
                 startVpnService(vpnBinaryPath!!, vpnCoreId)
             } else {
                 appendLog("VPN permission denied")
+                updateStatus(R.string.vpn_disconnected, getString(R.string.status_detail_idle))
             }
             vpnBinaryPath = null
             vpnCoreId = null
             vpnPrepareIntent = null
+            pendingCoreName = null
         }
     }
 
     private fun navigateToSettings() {
         startActivity(Intent(this, SettingsActivity::class.java))
         Timber.d("Navigate to settings")
+    }
+
+    private fun updateStatus(labelRes: Int, detail: String) {
+        statusLabel.setText(labelRes)
+        statusDetail.text = detail
     }
 
     private fun appendLog(message: String) {
@@ -403,6 +421,7 @@ private class PluginListAdapter(
     }
 
     class PluginHolder(view: android.view.View) : RecyclerView.ViewHolder(view) {
+        private val badge: TextView = view.findViewById(R.id.coreBadgeText)
         private val name: TextView = view.findViewById(R.id.coreNameText)
         private val description: TextView = view.findViewById(R.id.coreDescriptionText)
         private val stateText: TextView = view.findViewById(R.id.coreStateText)
@@ -410,6 +429,7 @@ private class PluginListAdapter(
 
         fun bind(status: CoreStatus, onDownload: (PluginCore) -> Unit) {
             val core = status.core
+            badge.text = core.displayName.trim().firstOrNull()?.uppercase() ?: "?"
             name.text = "${core.displayName} ${core.version}".trim()
             description.text = core.description.ifBlank { core.architecture }
             stateText.text = describe(status.state)
