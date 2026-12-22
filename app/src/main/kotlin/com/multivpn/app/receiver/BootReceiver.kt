@@ -44,10 +44,13 @@ class BootReceiver : BroadcastReceiver() {
 
         val manager = PluginManager(context.filesDir)
         val preferred = listOf("sing-box", "xray", "clash")
-        val coreId = preferred.firstOrNull { manager.isInstalled(it) } ?: run {
-            Timber.d("No installed proxy core, cannot auto-start")
-            return
-        }
+        val active = prefs.activeCoreId
+        val coreId = (if (active.isNotBlank() && manager.isInstalled(active)) active else null)
+            ?: preferred.firstOrNull { manager.isInstalled(it) }
+            ?: run {
+                Timber.d("No installed proxy core, cannot auto-start")
+                return
+            }
         val binaryPath = manager.binaryPath(coreId) ?: return
 
         Timber.d("Auto-starting $coreId after boot")

@@ -16,4 +16,19 @@
         <item>Global</item>
         <item>Direct</item>
     </string-array>
+    <string-array name="theme_modes">
+        <item>System</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="split_tunnel_modes">
+        <item>Off</item>
+        <item>Exclude selected apps</item>
+        <item>Only selected apps</item>
+    </string-array>
+    <string-array name="experience_levels">
+        <item>Basic</item>
+        <item>Intermediate</item>
+        <item>Professional</item>
+    </string-array>
 </resources>

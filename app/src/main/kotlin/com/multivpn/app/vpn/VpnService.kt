@@ -20,6 +20,8 @@ import java.io.File
 import java.net.DatagramSocket
 import java.net.Socket
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -40,6 +42,12 @@ class MultiVpnService : AndroidVpnService() {
     private val executor = Executors.newSingleThreadExecutor { r ->
         Thread(r, "vpn-service").apply { isDaemon = true }
     }
+    private val limitExecutor = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "vpn-data-limit").apply { isDaemon = true }
+    }
+    private var limitTask: ScheduledFuture<*>? = null
+    @Volatile
+    private var limitReached = false
     private val stateLock = Any()
     private val destroyed = AtomicBoolean(false)
 
@@ -91,6 +99,7 @@ class MultiVpnService : AndroidVpnService() {
         }
 
         ConnectionTrackerHolder.tracker.start()
+        limitReached = false
 
         val prefs = PreferenceHelper(this)
         val settings = prefs.coreSettings(coreId ?: "sing-box")
@@ -143,6 +152,7 @@ class MultiVpnService : AndroidVpnService() {
             if (profile != null) append(" • ${profile.name}")
         }
         VpnState.update(this, VpnState.CONNECTED, detail)
+        startDataLimitMonitor(prefs.dataLimitMb)
     }
 
     private fun establishTunnel(prefs: PreferenceHelper, proxyPort: Int): Boolean {
@@ -159,18 +169,30 @@ class MultiVpnService : AndroidVpnService() {
                 .addDnsServer(validDnsOrFallback(prefs.dns))
                 .addSearchDomain(DEFAULT_DOMAIN)
 
-            // Per-app split tunnel: listed packages bypass the tunnel.
-            prefs.perAppPackages
+            // Per-app split tunneling: either selected apps bypass the tunnel
+            // or they are the only apps routed through it.
+            val splitMode = prefs.splitTunnelMode
+            val splitPackages = prefs.perAppPackages
                 .split(",")
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
-                .forEach { pkg ->
+            if (splitMode == "only") {
+                splitPackages.forEach { pkg ->
+                    try {
+                        builder.addAllowedApplication(pkg)
+                    } catch (e: Exception) {
+                        Timber.w(e, "Invalid allowed package '$pkg', skipping")
+                    }
+                }
+            } else if (splitMode == "bypass") {
+                splitPackages.forEach { pkg ->
                     try {
                         builder.addDisallowedApplication(pkg)
                     } catch (e: Exception) {
-                        Timber.w(e, "Invalid per-app package '$pkg', skipping")
+                        Timber.w(e, "Invalid disallowed package '$pkg', skipping")
                     }
                 }
+            }
 
             if (prefs.bypassLan) {
                 // Allow LAN traffic to bypass the tunnel.
@@ -243,14 +265,55 @@ class MultiVpnService : AndroidVpnService() {
 
     private fun disconnectAsync() {
         Timber.d("Disconnecting VPN...")
+        val wasLimitReached = limitReached
         cleanup()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        VpnState.update(this, VpnState.DISCONNECTED)
+        if (wasLimitReached) {
+            VpnState.update(this, VpnState.ERROR, getString(R.string.data_limit_reached))
+        } else {
+            VpnState.update(this, VpnState.DISCONNECTED)
+        }
         stopSelf()
+    }
+
+    /**
+     * Stops the tunnel once the configured traffic budget is used up.
+     * TrafficStats deltas cover both directions since the tunnel started.
+     */
+    private fun startDataLimitMonitor(limitMb: Int) {
+        stopDataLimitMonitor()
+        if (limitMb <= 0) return
+        val limitBytes = limitMb.toLong() * 1024L * 1024L
+        limitTask = limitExecutor.scheduleWithFixedDelay(Runnable {
+            if (!destroyed.get()) {
+                val totals = try {
+                    ConnectionTrackerHolder.tracker.currentTotals()
+                } catch (e: Exception) {
+                    null
+                }
+                val used = totals?.let { it.first + it.second }
+                if (used != null && used >= limitBytes) {
+                    limitReached = true
+                    updateNotification(getString(R.string.data_limit_reached))
+                    try {
+                        executor.execute { disconnectAsync() }
+                    } catch (e: Exception) {
+                        Timber.w(e, "Could not schedule disconnect after data limit")
+                    }
+                    stopDataLimitMonitor()
+                }
+            }
+        }, 5L, 5L, TimeUnit.SECONDS)
+    }
+
+    private fun stopDataLimitMonitor() {
+        limitTask?.cancel(false)
+        limitTask = null
     }
 
     /** Idempotent teardown of forwarder / tunnel / core, safe from any thread. */
     private fun cleanup() {
+        stopDataLimitMonitor()
         synchronized(stateLock) {
             try {
                 packetForwarder?.stop()
@@ -276,6 +339,7 @@ class MultiVpnService : AndroidVpnService() {
     override fun onDestroy() {
         destroyed.set(true)
         executor.shutdownNow()
+        limitExecutor.shutdownNow()
         cleanup()
         // Keep an ERROR visible; otherwise the service ending means "off".
         if (VpnState.state != VpnState.ERROR) {

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
@@ -25,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.multivpn.app.R
+import com.multivpn.app.config.ProfileProtocol
 import com.multivpn.app.config.ProfileStore
 import com.multivpn.app.plugin.CoreState
 import com.multivpn.app.plugin.CoreStatus
@@ -50,16 +52,16 @@ class MainActivity : AppCompatActivity() {
     private val pluginRepository by lazy { PluginRepository(pluginManager) }
 
     private lateinit var vpnToggleButton: Button
-    private lateinit var settingsButton: Button
+    private lateinit var settingsIconButton: android.widget.ImageButton
     private lateinit var connectionsButton: Button
     private lateinit var addCustomPluginButton: Button
     private lateinit var addonRecyclerView: RecyclerView
     private lateinit var statusLabel: TextView
     private lateinit var statusDetail: TextView
+    private lateinit var statusDetailsButton: TextView
     private lateinit var logTextView: TextView
     private lateinit var autoConnectCheckBox: SwitchMaterial
     private lateinit var killSwitchCheckBox: SwitchMaterial
-    private lateinit var analyticsCheckBox: SwitchMaterial
     private lateinit var profileNameText: TextView
     private lateinit var profileDetailText: TextView
     private lateinit var profilesButton: Button
@@ -82,6 +84,7 @@ class MainActivity : AppCompatActivity() {
     private var vpnBinaryPath: String? = null
     private var vpnCoreId: String? = null
     private var vpnPrepareIntent: Intent? = null
+    private var currentStatusDetail: String = ""
 
     private val pickBinaryLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -111,16 +114,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         vpnToggleButton = findViewById(R.id.vpn_toggle_button)
-        settingsButton = findViewById(R.id.settings_button)
+        settingsIconButton = findViewById(R.id.settingsIconButton)
         connectionsButton = findViewById(R.id.connections_button)
         addCustomPluginButton = findViewById(R.id.addCustomPluginButton)
         addonRecyclerView = findViewById(R.id.addonListView)
         statusLabel = findViewById(R.id.statusLabel)
         statusDetail = findViewById(R.id.statusDetail)
+        statusDetailsButton = findViewById(R.id.statusDetailsButton)
         logTextView = findViewById(R.id.logTextView)
         autoConnectCheckBox = findViewById(R.id.autoConnectCheckBox)
         killSwitchCheckBox = findViewById(R.id.killSwitchCheckBox)
-        analyticsCheckBox = findViewById(R.id.analyticsCheckBox)
         profileNameText = findViewById(R.id.profileNameText)
         profileDetailText = findViewById(R.id.profileDetailText)
         profilesButton = findViewById(R.id.profiles_button)
@@ -140,9 +143,11 @@ class MainActivity : AppCompatActivity() {
             toggleVpnState()
         }
 
-        settingsButton.setOnClickListener {
+        settingsIconButton.setOnClickListener {
             navigateToSettings()
         }
+        statusDetailsButton.setOnClickListener { showStatusDetails() }
+        statusDetail.setOnClickListener { showStatusDetails() }
 
         connectionsButton.setOnClickListener {
             startActivity(Intent(this, ConnectionStatsActivity::class.java))
@@ -166,7 +171,6 @@ class MainActivity : AppCompatActivity() {
         val prefs = PreferenceHelper(this)
         autoConnectCheckBox.isChecked = prefs.autoConnect
         killSwitchCheckBox.isChecked = prefs.killSwitch
-        analyticsCheckBox.isChecked = prefs.analyticsEnabled
 
         autoConnectCheckBox.setOnCheckedChangeListener { _, isChecked ->
             prefs.autoConnect = isChecked
@@ -175,10 +179,6 @@ class MainActivity : AppCompatActivity() {
         killSwitchCheckBox.setOnCheckedChangeListener { _, isChecked ->
             prefs.killSwitch = isChecked
             Timber.d("Kill switch set to $isChecked")
-        }
-        analyticsCheckBox.setOnCheckedChangeListener { _, isChecked ->
-            prefs.analyticsEnabled = isChecked
-            Timber.d("Telemetry set to $isChecked")
         }
     }
 
@@ -353,11 +353,12 @@ class MainActivity : AppCompatActivity() {
             startService(serviceIntent)
         }
         vpnActive = true
-        vpnToggleButton.text = getString(R.string.disconnect)
+        setVpnButtonActive(true)
         updateStatus(
             R.string.status_connecting,
             pendingCoreName?.let { getString(R.string.status_detail_core, it) }
-                ?: getString(R.string.status_detail_idle)
+                ?: getString(R.string.status_detail_idle),
+            R.color.primary
         )
         appendLog("VPN service started")
     }
@@ -369,7 +370,7 @@ class MainActivity : AppCompatActivity() {
         startService(serviceIntent)
         vpnActive = false
         pendingCoreName = null
-        vpnToggleButton.text = getString(R.string.connect)
+        setVpnButtonActive(false)
         updateStatus(R.string.vpn_disconnected, getString(R.string.status_detail_idle))
         appendLog("VPN service stopped")
     }
@@ -411,7 +412,11 @@ class MainActivity : AppCompatActivity() {
             profileDetailText.setText(R.string.config_none_hint)
         } else {
             profileNameText.text = profile.name
-            profileDetailText.text = "${profile.protocol.id.uppercase()} • ${profile.endpoint}"
+            profileDetailText.text = if (profile.protocol == ProfileProtocol.RAW) {
+                getString(R.string.profile_raw_detail, rawConfigFormat(profile.rawConfig))
+            } else {
+                "${profile.protocol.id.uppercase()} • ${profile.endpoint}"
+            }
         }
     }
 
@@ -445,9 +450,36 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun updateStatus(labelRes: Int, detail: String) {
+    private fun updateStatus(
+        labelRes: Int,
+        detail: String,
+        accentRes: Int = R.color.text_primary
+    ) {
+        currentStatusDetail = detail
         statusLabel.setText(labelRes)
+        statusLabel.setTextColor(ContextCompat.getColor(this, accentRes))
         statusDetail.text = detail
+        val isLong = detail.length > 110 || detail.count { it == '\n' } >= 3
+        statusDetailsButton.visibility = if (isLong) View.VISIBLE else View.GONE
+    }
+
+    private fun showStatusDetails() {
+        if (currentStatusDetail.isBlank()) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.status_details_title)
+            .setMessage(currentStatusDetail)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun rawConfigFormat(raw: String): String =
+        if (raw.trimStart().startsWith("{")) "JSON" else "YAML"
+
+    private fun setVpnButtonActive(active: Boolean) {
+        vpnToggleButton.setText(if (active) R.string.disconnect else R.string.connect)
+        vpnToggleButton.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (active) R.color.error else R.color.primary)
+        )
     }
 
     private fun registerVpnStateReceiver() {
@@ -465,31 +497,34 @@ class MainActivity : AppCompatActivity() {
         when (state) {
             VpnState.CONNECTED -> {
                 vpnActive = true
-                vpnToggleButton.setText(R.string.disconnect)
+                setVpnButtonActive(true)
                 updateStatus(
                     R.string.vpn_connected,
-                    detail.ifBlank { getString(R.string.status_detail_idle) }
+                    detail.ifBlank { getString(R.string.status_detail_idle) },
+                    R.color.success
                 )
             }
             VpnState.CONNECTING -> {
                 vpnActive = true
-                vpnToggleButton.setText(R.string.disconnect)
+                setVpnButtonActive(true)
                 updateStatus(
                     R.string.status_connecting,
-                    detail.ifBlank { getString(R.string.status_detail_idle) }
+                    detail.ifBlank { getString(R.string.status_detail_idle) },
+                    R.color.primary
                 )
             }
             VpnState.ERROR -> {
                 vpnActive = false
-                vpnToggleButton.setText(R.string.connect)
+                setVpnButtonActive(false)
                 updateStatus(
                     R.string.vpn_disconnected,
-                    detail.ifBlank { getString(R.string.status_detail_idle) }
+                    detail.ifBlank { getString(R.string.status_detail_idle) },
+                    R.color.error
                 )
             }
             else -> {
                 vpnActive = false
-                vpnToggleButton.setText(R.string.connect)
+                setVpnButtonActive(false)
                 updateStatus(R.string.vpn_disconnected, getString(R.string.status_detail_idle))
             }
         }
@@ -612,6 +647,12 @@ private class PluginListAdapter(
                 if (selected) R.color.primary else R.color.card_stroke
             )
             card.setOnClickListener { onSelect(core) }
+            configureButton.visibility =
+                if (status.state == CoreState.INSTALLED || status.state == CoreState.ENABLED) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
             configureButton.setOnClickListener { onConfigure(core) }
             button.isEnabled = status.state != CoreState.DOWNLOADING && status.state != CoreState.INSTALLING
             button.text = context.getString(

@@ -53,7 +53,7 @@ data class VpnProfile(
     /** One-line description used in the profile list and main card. */
     val endpoint: String
         get() = when (protocol) {
-            ProfileProtocol.RAW -> "Полный конфиг"
+            ProfileProtocol.RAW -> ""
             else -> if (port > 0) "$server:$port" else server
         }
 }
@@ -103,7 +103,7 @@ object ProfileParser {
             val isJson = body.startsWith("{")
             return listOf(
                 VpnProfile(
-                    name = fallbackName.ifBlank { if (isJson) "Импортированный JSON" else "Импортированный YAML" },
+                    name = fallbackName.ifBlank { if (isJson) "Imported JSON" else "Imported YAML" },
                     protocol = ProfileProtocol.RAW,
                     rawConfig = body
                 )
@@ -122,7 +122,7 @@ object ProfileParser {
             parseLink(body)?.let { profiles.add(it.copy(name = fallbackName)) }
         }
         return profiles.mapIndexed { index, profile ->
-            if (profile.name.isBlank()) profile.copy(name = "Профиль ${index + 1}") else profile
+            if (profile.name.isBlank()) profile.copy(name = "Profile ${index + 1}") else profile
         }
     }
 

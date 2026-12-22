@@ -53,6 +53,18 @@ class PreferenceHelper(context: Context) {
         get() = prefs.getBoolean(KEY_DARK_THEME, false)
         set(value) = prefs.edit { putBoolean(KEY_DARK_THEME, value) }
 
+    /**
+     * Theme mode: "system", "light" or "dark".
+     * Falls back to the legacy darkTheme boolean for existing installs.
+     */
+    var themeMode: String
+        get() = prefs.getString(KEY_THEME_MODE, null)
+            ?: if (prefs.getBoolean(KEY_DARK_THEME, false)) "dark" else "system"
+        set(value) = prefs.edit {
+            putString(KEY_THEME_MODE, value)
+            putBoolean(KEY_DARK_THEME, value == "dark")
+        }
+
     var autoStart: Boolean
         get() = prefs.getBoolean(KEY_AUTO_START, true)
         set(value) = prefs.edit { putBoolean(KEY_AUTO_START, value) }
@@ -98,10 +110,18 @@ class PreferenceHelper(context: Context) {
         get() = prefs.getString(KEY_CUSTOM_CONFIG, "") ?: ""
         set(value) = prefs.edit { putString(KEY_CUSTOM_CONFIG, value) }
 
-    /** Pro-only: comma-separated package names to route through the tunnel. */
+    /** Pro-only: comma-separated package names for split tunneling. */
     var perAppPackages: String
         get() = prefs.getString(KEY_PER_APP, "") ?: ""
         set(value) = prefs.edit { putString(KEY_PER_APP, value) }
+
+    /**
+     * Split tunneling mode: "off", "bypass" (selected apps skip the tunnel)
+     * or "only" (only selected apps use the tunnel).
+     */
+    var splitTunnelMode: String
+        get() = prefs.getString(KEY_SPLIT_MODE, "bypass") ?: "bypass"
+        set(value) = prefs.edit { putString(KEY_SPLIT_MODE, value) }
 
     /** Pro-only: allow LAN bypass while the tunnel is up. */
     var bypassLan: Boolean
@@ -141,6 +161,15 @@ class PreferenceHelper(context: Context) {
         prefs.edit { putString(KEY_CORE_SETTINGS_PREFIX + coreId.lowercase(), json.toString()) }
     }
 
+    /** Clear user settings but keep the OOBE/experience-level selection. */
+    fun resetSettings() {
+        val level = experienceLevel
+        val oobe = oobeCompleted
+        prefs.edit { clear() }
+        experienceLevel = level
+        oobeCompleted = oobe
+    }
+
     companion object {
         private fun createPrefs(context: Context): SharedPreferences {
             return try {
@@ -178,5 +207,7 @@ class PreferenceHelper(context: Context) {
         private const val KEY_ANALYTICS = "analytics_enabled"
         private const val KEY_ACTIVE_CORE = "active_core_id"
         private const val KEY_CORE_SETTINGS_PREFIX = "core_settings_"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_SPLIT_MODE = "split_tunnel_mode"
     }
 }

@@ -16,4 +16,19 @@
         <item>Глобально</item>
         <item>Напрямую</item>
     </string-array>
+    <string-array name="theme_modes">
+        <item>Системная</item>
+        <item>Светлая</item>
+        <item>Тёмная</item>
+    </string-array>
+    <string-array name="split_tunnel_modes">
+        <item>Выключено</item>
+        <item>Исключить выбранные</item>
+        <item>Только выбранные</item>
+    </string-array>
+    <string-array name="experience_levels">
+        <item>Базовый</item>
+        <item>Средний</item>
+        <item>Профессиональный</item>
+    </string-array>
 </resources>

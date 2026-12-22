@@ -22,15 +22,17 @@ class MultiVpnApplication : Application() {
 
         // Re-apply the persisted theme preference (SettingsActivity only
         // applied it live, so it was lost on process restart).
-        val darkTheme = try {
-            PreferenceHelper(this).darkTheme
+        val nightMode = try {
+            when (PreferenceHelper(this).themeMode) {
+                "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            }
         } catch (e: Exception) {
             Timber.w(e, "Failed to read theme preference")
-            false
+            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
-        AppCompatDelegate.setDefaultNightMode(
-            if (darkTheme) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-        )
+        AppCompatDelegate.setDefaultNightMode(nightMode)
 
         ConnectionTrackerHolder.init(this)
     }

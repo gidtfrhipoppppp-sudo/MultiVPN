@@ -46,7 +46,7 @@
     <string name="level_basic_title">Basic</string>
     <string name="level_basic_desc">Connect and disconnect with a kill switch. The simplest possible setup.</string>
     <string name="level_intermediate_title">Intermediate</string>
-    <string name="level_intermediate_desc">DNS, MTU, protocol selection and auto-start — the usual VPN client controls.</string>
+    <string name="level_intermediate_desc">DNS, MTU, preferred core and auto-start — the usual VPN client controls.</string>
     <string name="level_professional_title">Professional</string>
     <string name="level_professional_desc">Per-app split tunneling, custom core config, debug mode and LAN bypass.</string>
     <string name="continue_button">Continue</string>
@@ -135,4 +135,34 @@
     <string name="core_settings_custom_hint">JSON for sing-box/Xray or YAML for mihomo (overrides profile)</string>
     <string name="saved">Saved</string>
     <string name="graph_idle">Waiting for traffic</string>
+
+    <!-- More settings / UI polish -->
+    <string name="settings_theme">Theme</string>
+    <string name="settings_core">Preferred core</string>
+    <string name="core_auto">Auto (first installed)</string>
+    <string name="settings_split_tunnel">Split tunneling</string>
+    <string name="split_tunnel_hint">Choose whether selected apps bypass the tunnel or are the only apps using it.</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="apps_selected">Apps selected: %1$d</string>
+    <string name="split_tunnel_title">Split tunneling</string>
+    <string name="search_apps">Search apps</string>
+    <string name="select_all">Select all</string>
+    <string name="clear_selection">Clear</string>
+    <string name="save_selection">Save selection</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_empty">No apps found</string>
+    <string name="system_vpn_settings">System VPN settings</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="reset_settings_confirm">Reset all app settings? Imported profiles and installed cores will be kept.</string>
+    <string name="reset">Reset</string>
+    <string name="settings_reset">Settings reset</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="status_details">Details</string>
+    <string name="status_details_title">Connection details</string>
+    <string name="profile_raw_detail">Full %1$s config</string>
+    <string name="data_limit_reached">Data limit reached — VPN stopped</string>
+    <string name="imported_json_name">Imported JSON</string>
+    <string name="imported_yaml_name">Imported YAML</string>
+    <string name="profile_default_name">Profile %1$d</string>
+    <string name="settings_level">Settings level</string>
 </resources>

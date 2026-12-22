@@ -27,9 +27,24 @@
             android:paddingBottom="28dp">
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_level"
+                android:textAppearance="?attr/textAppearanceCaption"
+                android:textColor="@color/text_secondary" />
+
+            <Spinner
+                android:id="@+id/levelSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:entries="@array/experience_levels" />
+
+            <TextView
                 android:id="@+id/levelBadgeText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_chip"
                 android:paddingStart="14dp"
                 android:paddingTop="8dp"
@@ -65,13 +80,20 @@
                         android:textColor="@color/text_primary"
                         android:textStyle="bold" />
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/themeSwitch"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/settings_theme"
+                        android:textAppearance="?attr/textAppearanceCaption"
+                        android:textColor="@color/text_secondary" />
+
+                    <Spinner
+                        android:id="@+id/themeSpinner"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/setting_dark_theme"
-                        android:textColor="@color/text_primary" />
+                        android:layout_marginTop="4dp"
+                        android:entries="@array/theme_modes" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/killSwitchSwitch"
@@ -171,16 +193,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="@string/settings_protocol"
+                        android:text="@string/settings_core"
                         android:textAppearance="?attr/textAppearanceCaption"
                         android:textColor="@color/text_secondary" />
 
                     <Spinner
-                        android:id="@+id/protocolSpinner"
+                        android:id="@+id/coreSpinner"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:entries="@array/protocols" />
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -226,19 +247,45 @@
                         android:text="@string/setting_bypass_lan"
                         android:textColor="@color/text_primary" />
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/settings_split_tunnel"
+                        android:textAppearance="?attr/textAppearanceSubtitle2"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold" />
+
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:hint="@string/hint_per_app">
+                        android:layout_marginTop="2dp"
+                        android:text="@string/split_tunnel_hint"
+                        android:textAppearance="?attr/textAppearanceCaption"
+                        android:textColor="@color/text_secondary" />
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/perAppEdit"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="text" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                    <Spinner
+                        android:id="@+id/splitTunnelSpinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:entries="@array/split_tunnel_modes" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/chooseAppsButton"
+                        style="@style/Widget.MultiVPN.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/choose_apps" />
+
+                    <TextView
+                        android:id="@+id/splitTunnelSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="?attr/textAppearanceCaption"
+                        android:textColor="@color/text_secondary" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -267,11 +314,29 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/systemVpnSettingsButton"
+                style="@style/Widget.MultiVPN.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="14dp"
+                android:text="@string/system_vpn_settings" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/resetSettingsButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/reset_settings"
+                android:textAllCaps="false"
+                android:textColor="@color/error" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
                 style="@style/Widget.MultiVPN.PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/save" />
         </LinearLayout>
     </LinearLayout>

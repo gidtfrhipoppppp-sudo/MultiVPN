@@ -50,6 +50,16 @@
                     android:textAppearance="?attr/textAppearanceCaption"
                     android:textColor="@color/text_secondary" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/settingsIconButton"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings"
+                android:padding="10dp"
+                android:src="@drawable/ic_settings"
+                android:tint="@color/text_secondary" />
         </LinearLayout>
 
         <!-- Connection card -->
@@ -83,9 +93,25 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="3"
                     android:text="@string/status_detail_idle"
                     android:textAppearance="?attr/textAppearanceBody2"
                     android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/statusDetailsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/status_details"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/vpn_toggle_button"
@@ -97,29 +123,13 @@
                     app:icon="@drawable/ic_shield"
                     app:iconGravity="textStart" />
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/connections_button"
+                    style="@style/Widget.MultiVPN.OutlinedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="46dp"
                     android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_button"
-                        style="@style/Widget.MultiVPN.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="46dp"
-                        android:layout_weight="1"
-                        android:text="@string/settings" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/connections_button"
-                        style="@style/Widget.MultiVPN.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="46dp"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:text="@string/connections" />
-                </LinearLayout>
+                    android:text="@string/connections" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -300,14 +310,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/setting_kill_switch"
-                    android:textColor="@color/text_primary" />
-
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/analyticsCheckBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/setting_analytics"
                     android:textColor="@color/text_primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

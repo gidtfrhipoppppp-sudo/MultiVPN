@@ -9,6 +9,14 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Split tunneling needs the list of launchable apps (Android 11+). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name="com.multivpn.app.MultiVpnApplication"
         android:allowBackup="false"
@@ -46,6 +54,11 @@
             android:name="com.multivpn.app.ui.CoreSettingsActivity"
             android:exported="false"
             android:parentActivityName="com.multivpn.app.ui.MainActivity" />
+
+        <activity
+            android:name="com.multivpn.app.ui.SplitTunnelActivity"
+            android:exported="false"
+            android:parentActivityName="com.multivpn.app.ui.SettingsActivity" />
 
         <activity
             android:name="com.multivpn.app.ui.OobeActivity"

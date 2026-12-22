@@ -46,7 +46,7 @@
     <string name="level_basic_title">Базовый</string>
     <string name="level_basic_desc">Подключение и отключение с kill switch. Максимально простая настройка.</string>
     <string name="level_intermediate_title">Средний</string>
-    <string name="level_intermediate_desc">DNS, MTU, выбор протокола и автозапуск — обычные настройки VPN-клиента.</string>
+    <string name="level_intermediate_desc">DNS, MTU, выбор ядра и автозапуск — обычные настройки VPN-клиента.</string>
     <string name="level_professional_title">Профессиональный</string>
     <string name="level_professional_desc">Раздельное туннелирование по приложениям, свой конфиг ядра, отладка и обход локальной сети.</string>
     <string name="continue_button">Продолжить</string>
@@ -134,4 +134,34 @@
     <string name="core_settings_custom_hint">JSON для sing-box/Xray или YAML для mihomo (переопределяет профиль)</string>
     <string name="saved">Сохранено</string>
     <string name="graph_idle">Ожидание трафика</string>
+
+    <!-- More settings / UI polish -->
+    <string name="settings_theme">Тема</string>
+    <string name="settings_core">Предпочитаемое ядро</string>
+    <string name="core_auto">Авто (первое установленное)</string>
+    <string name="settings_split_tunnel">Раздельное туннелирование</string>
+    <string name="split_tunnel_hint">Выберите, будут ли отмеченные приложения обходить туннель или, наоборот, только они пойдут через него.</string>
+    <string name="choose_apps">Выбрать приложения</string>
+    <string name="apps_selected">Выбрано приложений: %1$d</string>
+    <string name="split_tunnel_title">Раздельное туннелирование</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="clear_selection">Очистить</string>
+    <string name="save_selection">Сохранить выбор</string>
+    <string name="apps_loading">Загрузка приложений…</string>
+    <string name="apps_empty">Приложения не найдены</string>
+    <string name="system_vpn_settings">Системные настройки VPN</string>
+    <string name="reset_settings">Сбросить настройки</string>
+    <string name="reset_settings_confirm">Сбросить все настройки приложения? Импортированные профили и установленные ядра останутся.</string>
+    <string name="reset">Сбросить</string>
+    <string name="settings_reset">Настройки сброшены</string>
+    <string name="settings_saved">Настройки сохранены</string>
+    <string name="status_details">Подробнее</string>
+    <string name="status_details_title">Подробности подключения</string>
+    <string name="profile_raw_detail">Полный конфиг %1$s</string>
+    <string name="data_limit_reached">Лимит трафика исчерпан — VPN остановлен</string>
+    <string name="imported_json_name">Импортированный JSON</string>
+    <string name="imported_yaml_name">Импортированный YAML</string>
+    <string name="profile_default_name">Профиль %1$d</string>
+    <string name="settings_level">Уровень настроек</string>
 </resources>

@@ -20,6 +20,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputEditText
 import com.multivpn.app.R
 import com.multivpn.app.config.ProfileParser
+import com.multivpn.app.config.ProfileProtocol
 import com.multivpn.app.config.ProfileStore
 import com.multivpn.app.config.VpnProfile
 import com.multivpn.app.databinding.ActivityProfilesBinding
@@ -149,7 +150,7 @@ class ProfilesActivity : AppCompatActivity() {
             toast(getString(R.string.import_empty_error))
             return
         }
-        val parsed = ProfileParser.parseSubscription(trimmed, fallbackName)
+        val parsed = localizeNames(ProfileParser.parseSubscription(trimmed, fallbackName))
         if (parsed.isNotEmpty()) {
             saveProfiles(parsed)
             return
@@ -180,7 +181,7 @@ class ProfilesActivity : AppCompatActivity() {
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                     val body = response.body?.string()
                         ?: throw IOException("Empty response")
-                    val profiles = ProfileParser.parseSubscription(body, fallbackName)
+                    val profiles = localizeNames(ProfileParser.parseSubscription(body, fallbackName))
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
                         if (profiles.isEmpty()) {
@@ -217,6 +218,23 @@ class ProfilesActivity : AppCompatActivity() {
         } catch (e: Exception) {
             toast(getString(R.string.import_empty_error))
         }
+    }
+
+    /**
+     * ProfileParser is context-free and uses neutral English default names;
+     * translate those defaults before they are persisted for this locale.
+     */
+    private fun localizeNames(profiles: List<VpnProfile>): List<VpnProfile> = profiles.map { profile ->
+        val localized = when {
+            profile.name == "Imported JSON" -> getString(R.string.imported_json_name)
+            profile.name == "Imported YAML" -> getString(R.string.imported_yaml_name)
+            profile.name.startsWith("Profile ") -> {
+                val index = profile.name.removePrefix("Profile ").toIntOrNull() ?: 1
+                getString(R.string.profile_default_name, index)
+            }
+            else -> profile.name
+        }
+        profile.copy(name = localized)
     }
 
     private fun saveProfiles(profiles: List<VpnProfile>) {
@@ -285,7 +303,12 @@ private class ProfileAdapter(
         ) {
             badge.text = profile.protocol.id.take(3).uppercase()
             name.text = profile.name
-            endpoint.text = "${profile.protocol.id.uppercase()} • ${profile.endpoint}"
+            endpoint.text = if (profile.protocol == ProfileProtocol.RAW) {
+                val format = if (profile.rawConfig.trimStart().startsWith("{")) "JSON" else "YAML"
+                itemView.context.getString(R.string.profile_raw_detail, format)
+            } else {
+                "${profile.protocol.id.uppercase()} • ${profile.endpoint}"
+            }
             val isActive = profile.id == activeId
             active.visibility = if (isActive) View.VISIBLE else View.GONE
             card.strokeWidth = if (isActive) (2 * card.resources.displayMetrics.density).toInt() else 1
