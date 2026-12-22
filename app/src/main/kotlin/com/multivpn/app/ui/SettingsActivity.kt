@@ -85,7 +85,7 @@ class SettingsActivity : AppCompatActivity() {
             prefs.dns = binding.dnsEdit.text.toString()
             binding.mtuEdit.text.toString().toIntOrNull()?.let { prefs.mtu = it }
             binding.limitEdit.text.toString().toIntOrNull()?.let { prefs.dataLimitMb = it }
-            prefs.protocol = binding.protocolSpinner.selectedItem?.toString()?.lowercase() ?: "auto"
+            prefs.protocol = getProtocolValue(binding.protocolSpinner.selectedItemPosition)
             prefs.perAppPackages = binding.perAppEdit.text.toString()
             prefs.customConfig = binding.customConfigEdit.text.toString()
             finish()
@@ -96,5 +96,12 @@ class SettingsActivity : AppCompatActivity() {
         "wireguard" -> 1
         "openvpn" -> 2
         else -> 0
+    }
+
+    /** Map spinner position to a stable preference value (labels are localized). */
+    private fun getProtocolValue(position: Int): String = when (position) {
+        1 -> "wireguard"
+        2 -> "openvpn"
+        else -> "auto"
     }
 }

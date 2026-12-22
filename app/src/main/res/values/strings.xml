@@ -72,6 +72,24 @@
     <string name="hint_custom_config">Paste a JSON config for the core</string>
     <string name="save">Save</string>
 
+
+    <!-- Core states and actions -->
+    <string name="plugin_state_not_installed">Not installed</string>
+    <string name="plugin_state_downloading">Downloading…</string>
+    <string name="plugin_state_installing">Installing…</string>
+    <string name="plugin_state_installed">Installed</string>
+    <string name="plugin_state_enabled">Enabled</string>
+    <string name="plugin_state_error">Error</string>
+    <string name="action_download">Download</string>
+    <string name="action_reinstall">Reinstall</string>
+    <string name="dialog_no_core_title">No core installed</string>
+    <string name="dialog_no_core_message">Download and install a VPN core (sing-box, Xray, or Clash) before connecting.</string>
+
+    <!-- Statistics details -->
+    <string name="tunnel_total">Tunnel total</string>
+    <string name="connection_count">%1$d conn</string>
+    <string name="stats_summary_line">%1$s • ↑ %2$s • ↓ %3$s</string>
+
     <!-- Notifications -->
     <string name="notification_title">MultiVPN</string>
     <string name="notification_connecting">Connecting…</string>

@@ -270,8 +270,8 @@ class MainActivity : AppCompatActivity() {
         if (installed == null) {
             appendLog("No core installed. Download a core (sing-box/Xray/Clash) first.")
             AlertDialog.Builder(this)
-                .setTitle("No core installed")
-                .setMessage("Download and install a VPN core (sing-box, Xray, or Clash) before connecting.")
+                .setTitle(R.string.dialog_no_core_title)
+                .setMessage(R.string.dialog_no_core_message)
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
             return
@@ -498,27 +498,32 @@ private class PluginListAdapter(
 
         fun bind(status: CoreStatus, onDownload: (PluginCore) -> Unit) {
             val core = status.core
+            val context = itemView.context
             badge.text = core.displayName.trim().firstOrNull()?.uppercase() ?: "?"
             name.text = "${core.displayName} ${core.version}".trim()
             description.text = core.description.ifBlank { core.architecture }
-            stateText.text = describe(status.state)
+            stateText.text = describe(context, status.state)
             button.isEnabled = status.state != CoreState.DOWNLOADING && status.state != CoreState.INSTALLING
-            button.text = when (status.state) {
-                CoreState.DOWNLOADING -> "Downloading..."
-                CoreState.INSTALLING -> "Installing..."
-                CoreState.INSTALLED, CoreState.ENABLED -> "Reinstall"
-                CoreState.NOT_INSTALLED, CoreState.ERROR -> "Download"
-            }
+            button.text = context.getString(
+                when (status.state) {
+                    CoreState.DOWNLOADING, CoreState.INSTALLING -> R.string.plugin_state_downloading
+                    CoreState.INSTALLED, CoreState.ENABLED -> R.string.action_reinstall
+                    CoreState.NOT_INSTALLED, CoreState.ERROR -> R.string.action_download
+                }
+            )
             button.setOnClickListener { onDownload(core) }
         }
 
-        private fun describe(state: CoreState): String = when (state) {
-            CoreState.NOT_INSTALLED -> "Not installed"
-            CoreState.DOWNLOADING -> "Downloading..."
-            CoreState.INSTALLING -> "Installing..."
-            CoreState.INSTALLED -> "Installed"
-            CoreState.ENABLED -> "Enabled"
-            CoreState.ERROR -> "Error"
-        }
+        private fun describe(context: android.content.Context, state: CoreState): String =
+            context.getString(
+                when (state) {
+                    CoreState.NOT_INSTALLED -> R.string.plugin_state_not_installed
+                    CoreState.DOWNLOADING -> R.string.plugin_state_downloading
+                    CoreState.INSTALLING -> R.string.plugin_state_installing
+                    CoreState.INSTALLED -> R.string.plugin_state_installed
+                    CoreState.ENABLED -> R.string.plugin_state_enabled
+                    CoreState.ERROR -> R.string.plugin_state_error
+                }
+            )
     }
 }

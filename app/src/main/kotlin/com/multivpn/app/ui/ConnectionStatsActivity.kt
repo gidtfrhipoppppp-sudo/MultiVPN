@@ -75,9 +75,14 @@ class ConnectionStatsActivity : AppCompatActivity() {
             val label = if (domainEntries.isNotEmpty()) {
                 "${domainEntries.size} ${getString(R.string.stats_domains)}"
             } else {
-                TUNNEL_TOTAL_LABEL
+                getString(R.string.tunnel_total)
             }
-            "$label • ↑ ${formatBytes(totalTx)} • ↓ ${formatBytes(totalRx)}"
+            getString(
+                R.string.stats_summary_line,
+                label,
+                formatBytes(totalTx),
+                formatBytes(totalRx)
+            )
         }
     }
 
@@ -121,6 +126,10 @@ class ConnectionStatsAdapter(private var items: List<ConnectionEntry>) :
         notifyDataSetChanged()
     }
 
+    companion object {
+        private const val TUNNEL_TOTAL_LABEL = "Tunnel total"
+    }
+
     class ConnectionHolder(view: android.view.View) : RecyclerView.ViewHolder(view) {
         private val domainText = view.findViewById<android.widget.TextView>(R.id.domainText)
         private val uploadText = view.findViewById<android.widget.TextView>(R.id.uploadText)
@@ -128,10 +137,16 @@ class ConnectionStatsAdapter(private var items: List<ConnectionEntry>) :
         private val connectionCountText = view.findViewById<android.widget.TextView>(R.id.connectionCountText)
 
         fun bind(item: ConnectionEntry) {
-            domainText.text = item.domain
+            val context = itemView.context
+            domainText.text = if (item.domain == ConnectionStatsAdapter.TUNNEL_TOTAL_LABEL) {
+                context.getString(R.string.tunnel_total)
+            } else {
+                item.domain
+            }
             uploadText.text = "↑ ${formatBytes(item.uploadedBytes)}"
             downloadText.text = "↓ ${formatBytes(item.downloadedBytes)}"
-            connectionCountText.text = "${item.connectionCount} conn"
+            connectionCountText.text =
+                context.getString(R.string.connection_count, item.connectionCount)
         }
 
         private fun formatBytes(bytes: Long): String = when {
