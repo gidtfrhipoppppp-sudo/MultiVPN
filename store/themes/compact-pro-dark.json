@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "id": "compact-pro-dark",
+    "name": "Compact Pro Dark",
+    "author": "MultiVPN",
+    "version": "2.0.0",
+    "description": "Compact dark dashboard with top-bar connect button, crisp borders and no blur for maximum performance."
+  },
+  "density": {
+    "scale": "compact",
+    "buttonHeight": "36px",
+    "connectButtonSize": "64px",
+    "cardPadding": "12px",
+    "elementGap": "8px",
+    "fontSizeBase": "13px",
+    "fontSizeMono": "11px"
+  },
+  "colors": {
+    "bgPrimary": "#0b0d11",
+    "bgSecondary": "#13161d",
+    "bgCard": "#181c24",
+    "bgHover": "#222733",
+    "textPrimary": "#f3f4f6",
+    "textSecondary": "#9ca3af",
+    "accentPrimary": "#3b82f6",
+    "accentText": "#ffffff",
+    "statusConnected": "#10b981",
+    "statusConnecting": "#f59e0b",
+    "statusError": "#ef4444",
+    "border": "#262b36"
+  },
+  "shapeAndEffects": {
+    "borderRadiusCard": "8px",
+    "borderRadiusButton": "6px",
+    "borderWidth": "1px",
+    "cardBlur": "0px",
+    "shadow": "none",
+    "fontFamilyUI": "Inter, system-ui, sans-serif",
+    "fontFamilyMono": "JetBrains Mono, monospace"
+  },
+  "layoutOverrides": {
+    "connectButtonPosition": "top-bar",
+    "showSpeedGraph": true,
+    "compactServerList": true,
+    "sidebarCollapsed": false
+  }
+}

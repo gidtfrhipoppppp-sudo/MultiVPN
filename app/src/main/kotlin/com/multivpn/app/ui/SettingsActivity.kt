@@ -126,14 +126,14 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun levelLabel(level: ExperienceLevel): String = when (level) {
         ExperienceLevel.BASIC -> getString(R.string.level_basic_title)
-        ExperienceLevel.INTERMEDIATE -> getString(R.string.level_intermediate_title)
-        ExperienceLevel.PROFESSIONAL -> getString(R.string.level_professional_title)
+        ExperienceLevel.STANDARD -> getString(R.string.level_standard_title)
+        ExperienceLevel.PRO -> getString(R.string.level_pro_title)
     }
 
     private fun levelDescription(level: ExperienceLevel): String = when (level) {
         ExperienceLevel.BASIC -> getString(R.string.level_basic_desc)
-        ExperienceLevel.INTERMEDIATE -> getString(R.string.level_intermediate_desc)
-        ExperienceLevel.PROFESSIONAL -> getString(R.string.level_professional_desc)
+        ExperienceLevel.STANDARD -> getString(R.string.level_standard_desc)
+        ExperienceLevel.PRO -> getString(R.string.level_pro_desc)
     }
 
     @Composable
@@ -161,8 +161,8 @@ class SettingsActivity : AppCompatActivity() {
 
         val levelLabels = listOf(
             getString(R.string.level_basic_title),
-            getString(R.string.level_intermediate_title),
-            getString(R.string.level_professional_title)
+            getString(R.string.level_standard_title),
+            getString(R.string.level_pro_title)
         )
         val themeLabels = stringArrayResource(R.array.theme_modes).toList()
         val splitLabels = stringArrayResource(R.array.split_tunnel_modes).toList()
@@ -234,7 +234,7 @@ class SettingsActivity : AppCompatActivity() {
                     )
                 }
 
-                if (level.order >= ExperienceLevel.INTERMEDIATE.order) {
+                if (level.order >= ExperienceLevel.STANDARD.order) {
                     Spacer(Modifier.height(12.dp))
                     SectionCard(title = stringResource(R.string.section_connection)) {
                         SwitchRow(
@@ -286,7 +286,7 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 }
 
-                if (level.order >= ExperienceLevel.PROFESSIONAL.order) {
+                if (level.order >= ExperienceLevel.PRO.order) {
                     Spacer(Modifier.height(12.dp))
                     SectionCard(title = stringResource(R.string.section_advanced)) {
                         SwitchRow(

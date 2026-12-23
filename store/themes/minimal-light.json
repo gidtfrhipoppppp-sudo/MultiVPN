@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "id": "minimal-light",
+    "name": "Minimal Light",
+    "author": "MultiVPN",
+    "version": "1.0.0",
+    "description": "Clean light theme with soft contrast, larger touch targets and generous spacing."
+  },
+  "density": {
+    "scale": "standard",
+    "buttonHeight": "40px",
+    "connectButtonSize": "72px",
+    "cardPadding": "18px",
+    "elementGap": "12px",
+    "fontSizeBase": "14px",
+    "fontSizeMono": "12px"
+  },
+  "colors": {
+    "bgPrimary": "#f8fafc",
+    "bgSecondary": "#f1f5f9",
+    "bgCard": "#ffffff",
+    "bgHover": "#e2e8f0",
+    "textPrimary": "#0f172a",
+    "textSecondary": "#64748b",
+    "accentPrimary": "#2563eb",
+    "accentText": "#ffffff",
+    "statusConnected": "#16a34a",
+    "statusConnecting": "#d97706",
+    "statusError": "#dc2626",
+    "border": "#dbe3ee"
+  },
+  "shapeAndEffects": {
+    "borderRadiusCard": "16px",
+    "borderRadiusButton": "10px",
+    "borderWidth": "1px",
+    "cardBlur": "0px",
+    "shadow": "0 8px 24px rgba(15,23,42,0.08)",
+    "fontFamilyUI": "Inter, system-ui, sans-serif",
+    "fontFamilyMono": "JetBrains Mono, monospace"
+  },
+  "layoutOverrides": {
+    "connectButtonPosition": "bottom",
+    "showSpeedGraph": true,
+    "compactServerList": false,
+    "sidebarCollapsed": false
+  }
+}

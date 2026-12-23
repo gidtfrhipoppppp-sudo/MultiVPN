@@ -28,7 +28,7 @@
     </string-array>
     <string-array name="experience_levels">
         <item>Basic</item>
-        <item>Intermediate</item>
-        <item>Professional</item>
+        <item>Standard</item>
+        <item>Pro</item>
     </string-array>
 </resources>

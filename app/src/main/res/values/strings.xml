@@ -44,11 +44,11 @@
     <!-- Experience levels -->
     <string name="level_label">Level</string>
     <string name="level_basic_title">Basic</string>
-    <string name="level_basic_desc">Connect and disconnect with a kill switch. The simplest possible setup.</string>
-    <string name="level_intermediate_title">Intermediate</string>
-    <string name="level_intermediate_desc">DNS, MTU, preferred core and auto-start — the usual VPN client controls.</string>
-    <string name="level_professional_title">Professional</string>
-    <string name="level_professional_desc">Per-app split tunneling, custom core config, debug mode and LAN bypass.</string>
+    <string name="level_basic_desc">Connect, pick a server profile and see status. The simplest possible setup.</string>
+    <string name="level_standard_title">Standard</string>
+    <string name="level_standard_desc">Adds active core selection (sing-box, Xray, Clash, ByeDPI, WARP), current IP, ping and a compact speed graph.</string>
+    <string name="level_pro_title">Pro</string>
+    <string name="level_pro_desc">Adds live core logs, routing/split-tunnel domain rules, a manual JSON config editor and detailed connection statistics.</string>
     <string name="continue_button">Continue</string>
 
     <!-- Settings sections -->
@@ -193,4 +193,85 @@
     <string name="stats_upload">Upload</string>
     <string name="stats_download">Download</string>
     <string name="stats_connections">Connections</string>
+
+    <!-- Responsive shell / navigation / Standard tier -->
+    <string name="nav_home">Home</string>
+    <string name="nav_cores">Cores</string>
+    <string name="nav_themes">Themes</string>
+    <string name="nav_tools">Tools</string>
+    <string name="home_subtitle">Local cores • one control panel</string>
+    <string name="sidebar_tier_label">Experience tier</string>
+    <string name="profile_choose">Choose server / profile</string>
+    <string name="network_status_title">Connection diagnostics</string>
+    <string name="network_current_ip">Current IP</string>
+    <string name="network_ping">Ping</string>
+    <string name="network_checking">Checking network…</string>
+    <string name="network_via_tunnel">Traffic is routed through the VPN tunnel.</string>
+    <string name="network_direct">Direct connection (VPN is off).</string>
+    <string name="active_core_title">Active core</string>
+    <string name="active_core_label">Core adapter</string>
+    <string name="active_core_installed">%1$s is active (%2$s adapter).</string>
+    <string name="active_core_none">No active core installed yet.</string>
+    <string name="core_not_installed_suffix">(not installed)</string>
+    <string name="manage_cores">Manage cores</string>
+    <string name="log_active_core">Active core: %1$s (%2$s)</string>
+    <string name="log_core_not_installed">%1$s is not installed yet</string>
+    <string name="log_hot_switch">Hot-switch: stopping current core for %1$s…</string>
+    <string name="log_hot_switch_start">Hot-switch: starting %1$s (%2$s)…</string>
+    <string name="log_tool_not_tunnel">%1$s is a helper tool and does not provide a VPN tunnel</string>
+    <string name="dialog_tool_not_tunnel_title">Helper tool selected</string>
+    <string name="dialog_tool_not_tunnel_message">This adapter is a helper tool (DPI bypass / WARP companion) rather than a full tunnel core. Pick sing-box, Xray or Clash to establish the VPN tunnel.</string>
+
+    <!-- Pro tier tools -->
+    <string name="pro_open_tools">Open Pro tools</string>
+    <string name="pro_preview_title">Live core logs</string>
+    <string name="pro_preview_hint">Latest log lines from the running core and app services.</string>
+    <string name="pro_tools_title">Pro tools</string>
+    <string name="pro_tools_subtitle">Live logs, routing and domain rules, manual JSON config and detailed statistics.</string>
+    <string name="pro_live_logs">Live core logs</string>
+    <string name="pro_live_logs_hint">Newest entries at the bottom.</string>
+    <string name="pro_clear_logs">Clear</string>
+    <string name="pro_routing_title">Routing &amp; split tunneling</string>
+    <string name="pro_routing_hint">Control how traffic is routed per core and which apps/domains bypass the tunnel.</string>
+    <string name="pro_routing_mode">Routing mode</string>
+    <string name="pro_domain_rules">Domain rules</string>
+    <string name="pro_domain_rules_hint">One rule per line, e.g. domain:example.com, full:ads.example, keyword:tracker</string>
+    <string name="pro_save_routing">Save routing rules</string>
+    <string name="pro_manual_config_title">Manual JSON config</string>
+    <string name="pro_manual_config_core">Raw config override for %1$s (validated as JSON for sing-box/Xray).</string>
+    <string name="pro_manual_config_hint">Leave empty to generate config from the selected profile. JSON is validated before saving.</string>
+    <string name="pro_detailed_stats">Detailed connection statistics</string>
+    <string name="pro_stats_summary">↑ %1$s • ↓ %2$s • %3$d domains</string>
+
+    <!-- JSON theme marketplace -->
+    <string name="themes_title">Theme marketplace</string>
+    <string name="themes_subtitle">Themes are loaded automatically from store/themes/ in the repository. Tap Apply to switch instantly.</string>
+    <string name="theme_store_syncing">Syncing themes…</string>
+    <string name="theme_store_sync">Sync</string>
+    <string name="theme_store_synced">Themes synced: %1$d available (%2$d files updated)</string>
+    <string name="theme_store_up_to_date">Themes up to date: %1$d available</string>
+    <string name="theme_store_error">Theme sync failed: %1$s</string>
+    <string name="theme_store_empty">No themes found yet. Sync the repository or import a JSON theme.</string>
+    <string name="theme_import">Import theme</string>
+    <string name="theme_import_title">Import JSON theme</string>
+    <string name="theme_import_hint">Choose a source. The theme must contain meta, density, colors, shapeAndEffects and layoutOverrides.</string>
+    <string name="theme_import_clipboard">From clipboard</string>
+    <string name="theme_import_file">From file</string>
+    <string name="theme_imported">Theme imported: %1$s</string>
+    <string name="theme_import_error">Import failed: %1$s</string>
+    <string name="theme_apply">Apply</string>
+    <string name="theme_export">Export JSON</string>
+    <string name="theme_exported">Theme JSON copied to clipboard</string>
+    <string name="theme_current">Current</string>
+    <string name="theme_applied">Theme applied: %1$s</string>
+    <string name="theme_reset_done">Switched back to Material You</string>
+    <string name="theme_use_material_you">Use Material You (dynamic colors)</string>
+    <string name="theme_material_you">Material You</string>
+    <string name="theme_source_bundled">Bundled</string>
+    <string name="theme_source_cache">Store cache</string>
+    <string name="theme_source_custom">Custom</string>
+    <string name="theme_density_line">%1$s • button %2$s • padding %3$s • text %4$s</string>
+    <string name="theme_effects_line">Card radius %1$s • blur %2$s</string>
+    <string name="log_theme_applied">Theme applied: %1$s</string>
+    <string name="log_theme_reset">Theme reset to Material You</string>
 </resources>

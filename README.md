@@ -7,6 +7,9 @@ Professional Android VPN application built with modern development practices.
 MultiVPN is a feature-rich VPN application for Android that provides secure network connections with:
 - Native Android implementation (Kotlin)
 - Material You (Material 3) Jetpack Compose UI
+- Core-agnostic VPN adapters for sing-box, Xray, Clash/mihomo, plus helper tools (ByeDPI, WARP, DNSCrypt, I2P)
+- Basic / Standard / Pro experience tiers with a responsive sidebar/bottom-nav shell
+- JSON theme marketplace (`store/themes/`) with live previews, import/export and CSS/system-bar sync
 - Extension store stored in the repository `store/` folder and synced automatically
 - Modern architecture patterns (MVVM, Repository pattern)
 - Comprehensive dependency injection (Hilt)
@@ -45,7 +48,11 @@ MultiVPN/
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── kotlin/com/multivpn/app/
-│   │   │   │   ├── ui/              # Jetpack Compose screens and Material You theme
+│   │   │   │   ├── ui/              # Jetpack Compose screens (shell, store, Pro tools)
+│   │   │   │   ├── ui/theme/        # Material 3 + JSON theme token integration
+│   │   │   │   ├── theme/           # Strict theme schema, parser, CSS bridge, ThemeManager
+│   │   │   │   ├── core/            # Core-agnostic adapters and CoreRuntime facade
+│   │   │   │   ├── network/         # Connection tracker, traffic graph data, IP/ping probe
 │   │   │   │   ├── viewmodel/       # ViewModels
 │   │   │   │   ├── domain/          # Domain layer (interfaces, use cases)
 │   │   │   │   ├── data/            # Data layer (repositories, DAOs)
@@ -65,7 +72,8 @@ MultiVPN/
 │   ├── build.gradle                 # App-level Gradle configuration
 │   └── proguard-rules.pro          # ProGuard rules for code obfuscation
 ├── store/                           # Extension store (index.json + extensions/*.json)
-├── scripts/                         # Store validation script
+│   └── themes/                      # JSON theme marketplace (index.json + presets)
+├── scripts/                         # Store validator (extensions + themes)
 ├── build.gradle                     # Root-level Gradle configuration
 ├── settings.gradle                  # Gradle settings
 └── gradle.properties               # Gradle properties
@@ -132,9 +140,19 @@ The extension (core) catalogue lives in [`store/`](store/README.md):
 
 - `store/index.json` lists all extensions and their descriptor files.
 - `store/extensions/<id>.json` holds download URL, version, archive format and binary name.
-- `syncStoreAssets` in `app/build.gradle` copies `store/` into generated app assets on every build, and `preBuild` depends on it.
-- On launch the app reads the bundled store, then syncs changes from the repository `store/` folder over HTTPS and copies changed files into its private `extension_store/` cache. Installed cores show an **Update** action when the repository version differs.
+- `store/themes/index.json` + `store/themes/<id>.json` hold the JSON theme marketplace (presets: `compact-pro-dark`, `minimal-light`, `cyber-glass`).
+- `syncStoreAssets` in `app/build.gradle` copies `store/` (including `store/themes/`) into generated app assets on every build, and `preBuild` depends on it.
+- On launch the app reads the bundled store, then syncs changes from the repository `store/` folder over HTTPS and copies changed files into its private `extension_store/` / `theme_store/` caches. Installed cores show an **Update** action when the repository version differs.
 - `scripts/validate_store.py` and the **Extension Store Sync** workflow validate and package the store on every change.
+
+## 🎨 Themes and experience tiers
+
+- **Responsive shell:** sidebar navigation at `>= 768dp`, bottom navigation below; safe-area insets are applied with `safeDrawingPadding()` and edge-to-edge system bars. The theme marketplace shows compact cards with live palette/density preview and **Apply**, **Export JSON**, **Import theme** (clipboard/file) and **Material You** actions.
+- **Theme schema:** `meta`, `density`, `colors`, `shapeAndEffects`, `layoutOverrides`; invalid values are reported and fall back to defaults, dimensions are clamped to safe UI ranges. `cardBlur: "0px"` disables backdrop blur. See [`store/README.md`](store/README.md) for every token.
+- **ThemeManager:** parses and persists the selected theme, updates Compose `MaterialTheme` tokens and Android system bar colours from `colors.bgPrimary`, and generates CSS `:root` variables plus `<meta name="theme-color">` for the HTML bridge document.
+- **Basic tier:** connect/disconnect, server/profile selection and status.
+- **Standard tier:** adds active core selector (sing-box, Xray, Clash, ByeDPI, WARP), current IP, ping and a compact Download/Upload speed graph.
+- **Pro tier:** adds live core logs, routing/split-tunneling and domain rule editor, manual JSON config editor and detailed connection statistics.
 
 ## 📱 Features
 
@@ -142,6 +160,10 @@ The extension (core) catalogue lives in [`store/`](store/README.md):
 - ✅ Server Configuration Management
 - ✅ Persistent Connection State
 - ✅ Real-time Status Updates
+- ✅ Core-agnostic adapter layer with hot-switch support
+- ✅ JSON theme marketplace with import/export and Material You fallback
+- ✅ Basic / Standard / Pro experience tiers with responsive navigation
+- ✅ Extended Russian (`values-ru`) localization
 - ✅ Error Handling & Recovery
 - ✅ Local Database Support
 - ✅ Firebase Analytics Integration
@@ -167,7 +189,7 @@ The extension (core) catalogue lives in [`store/`](store/README.md):
 
 ## 🔐 Security Features
 
-- **Cleartext Traffic**: Disabled by default
+- **Cleartext Traffic**: Intentionally allowed (`android:usesCleartextTraffic="true"`) for local HTTP proxy cores and HTTP subscription URLs; remote traffic still runs through the configured VPN tunnel.
 - **Data Encryption**: Encrypted SharedPreferences for sensitive data
 - **Code Obfuscation**: ProGuard rules configured
 - **Dependency Updates**: Regular security updates

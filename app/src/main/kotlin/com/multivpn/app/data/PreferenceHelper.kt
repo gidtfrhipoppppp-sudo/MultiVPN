@@ -7,22 +7,27 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 /**
- * Experience level chosen by the user during the OOBE flow.
+ * Experience tier chosen by the user during OOBE and editable in Settings.
  *
- * The level controls how many settings are exposed in the Settings screen:
- * - BASIC: minimal set (connect/disconnect, kill switch).
- * - INTERMEDIATE: standard VPN client settings (DNS, MTU, protocol, auto-start).
- * - PROFESSIONAL: everything possible on a non-root device (debug, routing,
- *   per-app split tunnel, custom config).
+ * - BASIC: connect/disconnect, server/profile choice and status only.
+ * - STANDARD: adds active core selection (core-agnostic adapters), current IP,
+ *   ping and a compact speed graph.
+ * - PRO: adds live core logs, routing/split-tunneling/domain rule editor,
+ *   manual JSON config editor and detailed connection statistics.
+ *
+ * Legacy ids ("intermediate", "professional") are still accepted so existing
+ * installs keep their chosen tier after the rename.
  */
-enum class ExperienceLevel(val id: String, val order: Int) {
-    BASIC("basic", 0),
-    INTERMEDIATE("intermediate", 1),
-    PROFESSIONAL("professional", 2);
+enum class ExperienceLevel(val id: String, val legacyIds: Set<String>, val order: Int) {
+    BASIC("basic", emptySet(), 0),
+    STANDARD("standard", setOf("intermediate"), 1),
+    PRO("pro", setOf("professional"), 2);
 
     companion object {
-        fun fromId(id: String?): ExperienceLevel =
-            values().firstOrNull { it.id == id } ?: BASIC
+        fun fromId(id: String?): ExperienceLevel {
+            val value = id?.trim()?.lowercase() ?: return BASIC
+            return values().firstOrNull { it.id == value || value in it.legacyIds } ?: BASIC
+        }
 
         fun fromOrder(order: Int): ExperienceLevel =
             values().firstOrNull { it.order == order } ?: BASIC
@@ -64,6 +69,21 @@ class PreferenceHelper(context: Context) {
             putString(KEY_THEME_MODE, value)
             putBoolean(KEY_DARK_THEME, value == "dark")
         }
+
+    /** Selected JSON theme id; empty means Material You (dynamic colors). */
+    var selectedThemeId: String
+        get() = prefs.getString(KEY_SELECTED_THEME_ID, "") ?: ""
+        set(value) = prefs.edit { putString(KEY_SELECTED_THEME_ID, value) }
+
+    /** Canonical JSON of the selected theme so it survives process restarts. */
+    var selectedThemeJson: String
+        get() = prefs.getString(KEY_SELECTED_THEME_JSON, "") ?: ""
+        set(value) = prefs.edit { putString(KEY_SELECTED_THEME_JSON, value) }
+
+    /** Pro: newline-separated routing/domain rules edited in Pro tools. */
+    var domainRules: String
+        get() = prefs.getString(KEY_DOMAIN_RULES, "") ?: ""
+        set(value) = prefs.edit { putString(KEY_DOMAIN_RULES, value) }
 
     var autoStart: Boolean
         get() = prefs.getBoolean(KEY_AUTO_START, true)
@@ -209,5 +229,8 @@ class PreferenceHelper(context: Context) {
         private const val KEY_CORE_SETTINGS_PREFIX = "core_settings_"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_SPLIT_MODE = "split_tunnel_mode"
+        private const val KEY_SELECTED_THEME_ID = "selected_theme_id"
+        private const val KEY_SELECTED_THEME_JSON = "selected_theme_json"
+        private const val KEY_DOMAIN_RULES = "domain_rules"
     }
 }

@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "id": "cyber-glass",
+    "name": "Cyber Glass",
+    "author": "MultiVPN",
+    "version": "1.0.0",
+    "description": "Neon glass theme with cyan accents, glass blur (set cardBlur to 0px to disable) and compact server list."
+  },
+  "density": {
+    "scale": "standard",
+    "buttonHeight": "40px",
+    "connectButtonSize": "68px",
+    "cardPadding": "16px",
+    "elementGap": "10px",
+    "fontSizeBase": "14px",
+    "fontSizeMono": "12px"
+  },
+  "colors": {
+    "bgPrimary": "#070b14",
+    "bgSecondary": "#0d1422",
+    "bgCard": "#101a2c",
+    "bgHover": "#172742",
+    "textPrimary": "#e2f3ff",
+    "textSecondary": "#8aa4c2",
+    "accentPrimary": "#22d3ee",
+    "accentText": "#04121a",
+    "statusConnected": "#34d399",
+    "statusConnecting": "#fbbf24",
+    "statusError": "#f87171",
+    "border": "#1e3a5f"
+  },
+  "shapeAndEffects": {
+    "borderRadiusCard": "14px",
+    "borderRadiusButton": "12px",
+    "borderWidth": "1px",
+    "cardBlur": "16px",
+    "shadow": "0 0 24px rgba(34,211,238,0.16)",
+    "fontFamilyUI": "Inter, system-ui, sans-serif",
+    "fontFamilyMono": "JetBrains Mono, monospace"
+  },
+  "layoutOverrides": {
+    "connectButtonPosition": "bottom",
+    "showSpeedGraph": true,
+    "compactServerList": true,
+    "sidebarCollapsed": false
+  }
+}

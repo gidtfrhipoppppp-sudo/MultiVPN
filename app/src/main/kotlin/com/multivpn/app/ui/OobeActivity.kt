@@ -105,23 +105,23 @@ class OobeActivity : AppCompatActivity() {
                 ExperienceLevel.values().forEach { level ->
                     val container = when (level) {
                         ExperienceLevel.BASIC -> MaterialTheme.colorScheme.primaryContainer
-                        ExperienceLevel.INTERMEDIATE -> MaterialTheme.colorScheme.secondaryContainer
-                        ExperienceLevel.PROFESSIONAL -> MaterialTheme.colorScheme.tertiaryContainer
+                        ExperienceLevel.STANDARD -> MaterialTheme.colorScheme.secondaryContainer
+                        ExperienceLevel.PRO -> MaterialTheme.colorScheme.tertiaryContainer
                     }
                     val onContainer = when (level) {
                         ExperienceLevel.BASIC -> MaterialTheme.colorScheme.onPrimaryContainer
-                        ExperienceLevel.INTERMEDIATE -> MaterialTheme.colorScheme.onSecondaryContainer
-                        ExperienceLevel.PROFESSIONAL -> MaterialTheme.colorScheme.onTertiaryContainer
+                        ExperienceLevel.STANDARD -> MaterialTheme.colorScheme.onSecondaryContainer
+                        ExperienceLevel.PRO -> MaterialTheme.colorScheme.onTertiaryContainer
                     }
                     val title = when (level) {
                         ExperienceLevel.BASIC -> stringResource(R.string.level_basic_title)
-                        ExperienceLevel.INTERMEDIATE -> stringResource(R.string.level_intermediate_title)
-                        ExperienceLevel.PROFESSIONAL -> stringResource(R.string.level_professional_title)
+                        ExperienceLevel.STANDARD -> stringResource(R.string.level_standard_title)
+                        ExperienceLevel.PRO -> stringResource(R.string.level_pro_title)
                     }
                     val description = when (level) {
                         ExperienceLevel.BASIC -> stringResource(R.string.level_basic_desc)
-                        ExperienceLevel.INTERMEDIATE -> stringResource(R.string.level_intermediate_desc)
-                        ExperienceLevel.PROFESSIONAL -> stringResource(R.string.level_professional_desc)
+                        ExperienceLevel.STANDARD -> stringResource(R.string.level_standard_desc)
+                        ExperienceLevel.PRO -> stringResource(R.string.level_pro_desc)
                     }
                     Card(
                         modifier = Modifier

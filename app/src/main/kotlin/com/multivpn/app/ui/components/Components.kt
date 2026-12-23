@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.multivpn.app.R
+import com.multivpn.app.ui.theme.LocalAppTheme
 
 enum class StatusTone { NEUTRAL, CONNECTING, CONNECTED, ERROR }
 
@@ -106,18 +108,19 @@ fun SectionCard(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val tokens = LocalAppTheme.current
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(tokens.cardCorner),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            width = tokens.borderWidth,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
         )
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(tokens.cardPadding)) {
             if (!title.isNullOrBlank()) {
                 Text(
                     text = title,
@@ -139,18 +142,21 @@ fun ChoiceRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tokens = LocalAppTheme.current
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(tokens.elementGap)
     ) {
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
-            val padding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            val padding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
             if (selected) {
                 Button(
                     onClick = { onSelect(index) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = tokens.buttonHeight),
+                    shape = RoundedCornerShape(tokens.buttonCorner),
                     contentPadding = padding
                 ) {
                     Text(
@@ -163,8 +169,10 @@ fun ChoiceRow(
             } else {
                 OutlinedButton(
                     onClick = { onSelect(index) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = tokens.buttonHeight),
+                    shape = RoundedCornerShape(tokens.buttonCorner),
                     contentPadding = padding
                 ) {
                     Text(
@@ -188,6 +196,7 @@ fun LabeledDropdown(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val tokens = LocalAppTheme.current
     Column(modifier = modifier.fillMaxWidth()) {
         if (label.isNotBlank()) {
             Text(
@@ -200,9 +209,11 @@ fun LabeledDropdown(
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { expanded = true },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = tokens.buttonHeight),
+                shape = RoundedCornerShape(tokens.buttonCorner),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = options.getOrElse(selectedIndex) { options.firstOrNull().orEmpty() },

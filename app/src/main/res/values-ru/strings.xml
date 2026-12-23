@@ -44,11 +44,11 @@
     <!-- Experience levels -->
     <string name="level_label">Уровень</string>
     <string name="level_basic_title">Базовый</string>
-    <string name="level_basic_desc">Подключение и отключение с kill switch. Максимально простая настройка.</string>
-    <string name="level_intermediate_title">Средний</string>
-    <string name="level_intermediate_desc">DNS, MTU, выбор ядра и автозапуск — обычные настройки VPN-клиента.</string>
-    <string name="level_professional_title">Профессиональный</string>
-    <string name="level_professional_desc">Раздельное туннелирование по приложениям, свой конфиг ядра, отладка и обход локальной сети.</string>
+    <string name="level_basic_desc">Подключение, выбор профиля сервера и статус. Максимально простая настройка.</string>
+    <string name="level_standard_title">Стандартный</string>
+    <string name="level_standard_desc">Добавляет выбор активного ядра (sing-box, Xray, Clash, ByeDPI, WARP), текущий IP, пинг и компактный график скорости.</string>
+    <string name="level_pro_title">Профессиональный</string>
+    <string name="level_pro_desc">Добавляет живые журналы ядра, маршрутизацию и правила доменов, ручной редактор JSON-конфига и подробную статистику подключения.</string>
     <string name="continue_button">Продолжить</string>
 
     <!-- Settings sections -->
@@ -192,4 +192,85 @@
     <string name="stats_upload">Отдача</string>
     <string name="stats_download">Загрузка</string>
     <string name="stats_connections">Соединения</string>
+
+    <!-- Адаптивная оболочка / навигация / уровень Standard -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_cores">Ядра</string>
+    <string name="nav_themes">Темы</string>
+    <string name="nav_tools">Инструменты</string>
+    <string name="home_subtitle">Локальные ядра • единая панель управления</string>
+    <string name="sidebar_tier_label">Уровень опыта</string>
+    <string name="profile_choose">Выбрать сервер / профиль</string>
+    <string name="network_status_title">Диагностика подключения</string>
+    <string name="network_current_ip">Текущий IP</string>
+    <string name="network_ping">Пинг</string>
+    <string name="network_checking">Проверка сети…</string>
+    <string name="network_via_tunnel">Трафик идёт через VPN-туннель.</string>
+    <string name="network_direct">Прямое подключение (VPN выключен).</string>
+    <string name="active_core_title">Активное ядро</string>
+    <string name="active_core_label">Адаптер ядра</string>
+    <string name="active_core_installed">Активно: %1$s (адаптер %2$s).</string>
+    <string name="active_core_none">Активное ядро пока не установлено.</string>
+    <string name="core_not_installed_suffix">(не установлено)</string>
+    <string name="manage_cores">Управлять ядрами</string>
+    <string name="log_active_core">Активное ядро: %1$s (%2$s)</string>
+    <string name="log_core_not_installed">%1$s ещё не установлено</string>
+    <string name="log_hot_switch">Горячее переключение: остановка текущего ядра для %1$s…</string>
+    <string name="log_hot_switch_start">Горячее переключение: запуск %1$s (%2$s)…</string>
+    <string name="log_tool_not_tunnel">%1$s — вспомогательный инструмент и не создаёт VPN-туннель</string>
+    <string name="dialog_tool_not_tunnel_title">Выбран вспомогательный инструмент</string>
+    <string name="dialog_tool_not_tunnel_message">Этот адаптер — вспомогательный инструмент (обход DPI / дополнение для WARP), а не полноценное туннельное ядро. Для VPN-туннеля выберите sing-box, Xray или Clash.</string>
+
+    <!-- Инструменты Pro -->
+    <string name="pro_open_tools">Открыть инструменты Pro</string>
+    <string name="pro_preview_title">Живые журналы ядра</string>
+    <string name="pro_preview_hint">Последние строки журнала запущенного ядра и служб приложения.</string>
+    <string name="pro_tools_title">Инструменты Pro</string>
+    <string name="pro_tools_subtitle">Живые журналы, маршрутизация и правила доменов, ручной JSON-конфиг и подробная статистика.</string>
+    <string name="pro_live_logs">Живые журналы ядра</string>
+    <string name="pro_live_logs_hint">Новые записи внизу.</string>
+    <string name="pro_clear_logs">Очистить</string>
+    <string name="pro_routing_title">Маршрутизация и раздельное туннелирование</string>
+    <string name="pro_routing_hint">Управляйте маршрутизацией для каждого ядра и тем, какие приложения/домены обходят туннель.</string>
+    <string name="pro_routing_mode">Режим маршрутизации</string>
+    <string name="pro_domain_rules">Правила доменов</string>
+    <string name="pro_domain_rules_hint">По одному правилу на строку, например: domain:example.com, full:ads.example, keyword:tracker</string>
+    <string name="pro_save_routing">Сохранить правила маршрутизации</string>
+    <string name="pro_manual_config_title">Ручной JSON-конфиг</string>
+    <string name="pro_manual_config_core">Переопределение сырого конфига для %1$s (проверяется как JSON для sing-box/Xray).</string>
+    <string name="pro_manual_config_hint">Оставьте пустым, чтобы конфиг генерировался из выбранного профиля. JSON проверяется перед сохранением.</string>
+    <string name="pro_detailed_stats">Подробная статистика подключения</string>
+    <string name="pro_stats_summary">↑ %1$s • ↓ %2$s • доменов: %3$d</string>
+
+    <!-- Магазин JSON-тем -->
+    <string name="themes_title">Магазин тем</string>
+    <string name="themes_subtitle">Темы автоматически загружаются из папки store/themes/ репозитория. Нажмите «Применить» для мгновенного переключения.</string>
+    <string name="theme_store_syncing">Синхронизация тем…</string>
+    <string name="theme_store_sync">Синхронизировать</string>
+    <string name="theme_store_synced">Темы синхронизированы: доступно %1$d (обновлено файлов: %2$d)</string>
+    <string name="theme_store_up_to_date">Темы актуальны: доступно %1$d</string>
+    <string name="theme_store_error">Ошибка синхронизации тем: %1$s</string>
+    <string name="theme_store_empty">Темы не найдены. Синхронизируйте репозиторий или импортируйте JSON-тему.</string>
+    <string name="theme_import">Импортировать тему</string>
+    <string name="theme_import_title">Импорт JSON-темы</string>
+    <string name="theme_import_hint">Выберите источник. Тема должна содержать meta, density, colors, shapeAndEffects и layoutOverrides.</string>
+    <string name="theme_import_clipboard">Из буфера обмена</string>
+    <string name="theme_import_file">Из файла</string>
+    <string name="theme_imported">Тема импортирована: %1$s</string>
+    <string name="theme_import_error">Ошибка импорта: %1$s</string>
+    <string name="theme_apply">Применить</string>
+    <string name="theme_export">Экспортировать JSON</string>
+    <string name="theme_exported">JSON темы скопирован в буфер обмена</string>
+    <string name="theme_current">Текущая</string>
+    <string name="theme_applied">Тема применена: %1$s</string>
+    <string name="theme_reset_done">Возвращена тема Material You</string>
+    <string name="theme_use_material_you">Использовать Material You (динамические цвета)</string>
+    <string name="theme_material_you">Material You</string>
+    <string name="theme_source_bundled">Встроенная</string>
+    <string name="theme_source_cache">Кэш магазина</string>
+    <string name="theme_source_custom">Своя</string>
+    <string name="theme_density_line">%1$s • кнопка %2$s • отступы %3$s • текст %4$s</string>
+    <string name="theme_effects_line">Радиус карточек %1$s • размытие %2$s</string>
+    <string name="log_theme_applied">Тема применена: %1$s</string>
+    <string name="log_theme_reset">Тема сброшена на Material You</string>
 </resources>

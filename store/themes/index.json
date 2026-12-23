@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "name": "MultiVPN Theme Store",
+  "description": "Theme presets read by the app from the repository store/themes/ folder.",
+  "updated": "2026-12-24",
+  "themes": [
+    {
+      "id": "compact-pro-dark",
+      "name": "Compact Pro Dark",
+      "density": "compact",
+      "file": "compact-pro-dark.json"
+    },
+    {
+      "id": "minimal-light",
+      "name": "Minimal Light",
+      "density": "standard",
+      "file": "minimal-light.json"
+    },
+    {
+      "id": "cyber-glass",
+      "name": "Cyber Glass",
+      "density": "standard",
+      "file": "cyber-glass.json"
+    }
+  ]
+}
